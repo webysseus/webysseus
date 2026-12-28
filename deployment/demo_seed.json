@@ -1,0 +1,299 @@
+[
+{
+  "model": "catalog.category",
+  "pk": 4,
+  "fields": {
+    "name": "دسته بندی دمو #1",
+    "slug": "demo-category-1",
+    "description": "",
+    "parent": null,
+    "image": "",
+    "sort_order": 0,
+    "is_active": true,
+    "seo_title": "demo-category-1",
+    "seo_description": "",
+    "created_at": "2026-12-28T17:31:39.933Z",
+    "updated_at": "2026-12-28T17:31:39.933Z"
+  }
+},
+{
+  "model": "catalog.category",
+  "pk": 5,
+  "fields": {
+    "name": "دسته بندی دمو #2",
+    "slug": "demo-category-2",
+    "description": "",
+    "parent": null,
+    "image": "catalog/categories/favicon_accent_dark.png",
+    "sort_order": 0,
+    "is_active": true,
+    "seo_title": "demo-category-2",
+    "seo_description": "",
+    "created_at": "2026-12-28T17:33:48.817Z",
+    "updated_at": "2026-12-28T17:33:48.817Z"
+  }
+},
+{
+  "model": "catalog.productattribute",
+  "pk": 1,
+  "fields": {
+    "name": "Brand",
+    "code": "brand",
+    "data_type": "text",
+    "unit": "",
+    "choices": [],
+    "is_filterable": true,
+    "is_variant": false,
+    "is_active": true,
+    "created_at": "2026-12-25T18:07:35.553Z",
+    "updated_at": "2026-12-25T18:07:35.553Z"
+  }
+},
+{
+  "model": "catalog.productattribute",
+  "pk": 2,
+  "fields": {
+    "name": "Color",
+    "code": "color",
+    "data_type": "select",
+    "unit": "",
+    "choices": [
+      "Black",
+      "White",
+      "Blue"
+    ],
+    "is_filterable": false,
+    "is_variant": false,
+    "is_active": true,
+    "created_at": "2026-12-25T18:08:13.976Z",
+    "updated_at": "2026-12-25T18:08:13.976Z"
+  }
+},
+{
+  "model": "catalog.productattribute",
+  "pk": 3,
+  "fields": {
+    "name": "Weight",
+    "code": "weight",
+    "data_type": "decimal",
+    "unit": "kg",
+    "choices": [],
+    "is_filterable": false,
+    "is_variant": false,
+    "is_active": true,
+    "created_at": "2026-12-25T18:09:03.293Z",
+    "updated_at": "2026-12-25T18:09:03.293Z"
+  }
+},
+{
+  "model": "catalog.productattribute",
+  "pk": 4,
+  "fields": {
+    "name": "Material",
+    "code": "material",
+    "data_type": "select",
+    "unit": "",
+    "choices": [
+      "fabric",
+      "metal"
+    ],
+    "is_filterable": false,
+    "is_variant": false,
+    "is_active": true,
+    "created_at": "2026-12-25T18:10:04.695Z",
+    "updated_at": "2026-12-25T18:10:04.695Z"
+  }
+},
+{
+  "model": "catalog.productattribute",
+  "pk": 5,
+  "fields": {
+    "name": "Warranty",
+    "code": "warranty",
+    "data_type": "text",
+    "unit": "",
+    "choices": [],
+    "is_filterable": false,
+    "is_variant": false,
+    "is_active": true,
+    "created_at": "2026-12-25T18:10:30.189Z",
+    "updated_at": "2026-12-25T18:10:30.189Z"
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 1,
+  "fields": {
+    "name": "محصول دمو #2",
+    "slug": "demo-prod-2",
+    "sku": "PRD-20C30DBF",
+    "barcode": null,
+    "product_type": "physical",
+    "status": "published",
+    "primary_category": null,
+    "short_description": "demo description",
+    "description": "longer demo description",
+    "price_rial": 25000000,
+    "compare_at_price_rial": null,
+    "seo_title": "demo-prod-2",
+    "seo_description": "",
+    "is_featured": false,
+    "published_at": null,
+    "created_at": "2026-12-26T07:55:17.535Z",
+    "updated_at": "2026-12-28T17:26:15.605Z",
+    "categories": []
+  }
+},
+{
+  "model": "catalog.product",
+  "pk": 2,
+  "fields": {
+    "name": "محصول دمو #1",
+    "slug": "demo-prod-1",
+    "sku": "PRD-0C4E580C",
+    "barcode": null,
+    "product_type": "physical",
+    "status": "published",
+    "primary_category": null,
+    "short_description": "demo description",
+    "description": "longer demo description",
+    "price_rial": 100000000,
+    "compare_at_price_rial": null,
+    "seo_title": "demo_prod",
+    "seo_description": "",
+    "is_featured": false,
+    "published_at": null,
+    "created_at": "2026-12-26T13:18:29.734Z",
+    "updated_at": "2026-12-28T17:22:28.862Z",
+    "categories": []
+  }
+},
+{
+  "model": "catalog.productvariant",
+  "pk": 1,
+  "fields": {
+    "product": 1,
+    "name": "var 1",
+    "sku": "VAR-4B60C645",
+    "barcode": "prod-2-var-1",
+    "option_values": {},
+    "price_rial": null,
+    "compare_at_price_rial": null,
+    "is_active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-26T07:55:17.551Z",
+    "updated_at": "2026-12-28T17:21:40.186Z"
+  }
+},
+{
+  "model": "catalog.productvariant",
+  "pk": 2,
+  "fields": {
+    "product": 1,
+    "name": "var 2",
+    "sku": "VAR-31AAC118",
+    "barcode": "prod-2-var-2",
+    "option_values": {},
+    "price_rial": null,
+    "compare_at_price_rial": null,
+    "is_active": true,
+    "sort_order": 0,
+    "created_at": "2026-12-26T07:55:17.552Z",
+    "updated_at": "2026-12-28T17:21:40.188Z"
+  }
+},
+{
+  "model": "catalog.productimage",
+  "pk": 6,
+  "fields": {
+    "product": 1,
+    "image": "catalog/products/favicon.png",
+    "alt_text": "",
+    "is_primary": false,
+    "sort_order": 0,
+    "created_at": "2026-12-28T17:22:48.046Z"
+  }
+},
+{
+  "model": "catalog.productimage",
+  "pk": 7,
+  "fields": {
+    "product": 1,
+    "image": "catalog/products/favicon_hover.png",
+    "alt_text": "",
+    "is_primary": false,
+    "sort_order": 0,
+    "created_at": "2026-12-28T17:26:15.608Z"
+  }
+},
+{
+  "model": "catalog.productimage",
+  "pk": 8,
+  "fields": {
+    "product": 1,
+    "image": "catalog/products/favicon_accent.png",
+    "alt_text": "",
+    "is_primary": false,
+    "sort_order": 0,
+    "created_at": "2026-12-28T17:26:15.609Z"
+  }
+},
+{
+  "model": "catalog.productimage",
+  "pk": 9,
+  "fields": {
+    "product": 1,
+    "image": "catalog/products/favicon_dark.png",
+    "alt_text": "",
+    "is_primary": false,
+    "sort_order": 0,
+    "created_at": "2026-12-28T17:26:15.610Z"
+  }
+},
+{
+  "model": "storefront.storefrontsettings",
+  "pk": 1,
+  "fields": {
+    "store_name": "وبیسیوس",
+    "brand_name_latin": "webysseus",
+    "tagline": "دموی فروشگاه طراحی شده توسط وبیسیوس",
+    "description": "طراحی شده توسط وبیسیوس با استفاده از HTML, CSS, JavaScript, Python, Django.",
+    "footer_description": "طراحی شده توسط وبیسیوس با استفاده از HTML, CSS, JavaScript, Python, Django.",
+    "logo": "storefront/branding/favicon_GcsIDeJ.png",
+    "favicon": "storefront/branding/favicon.png",
+    "primary_color": "#245c4b",
+    "primary_hover_color": "#194737",
+    "primary_soft_color": "#E4EEE8",
+    "accent_color": "#C69B58",
+    "font_family": "Vazirmatn",
+    "default_theme": "light",
+    "allow_customer_theme_override": true,
+    "announcement_enabled": true,
+    "announcement_text": "DEMO - دمو",
+    "contact_phone": "09028675531",
+    "contact_email": "aryaspective@gmail.com",
+    "contact_address": "",
+    "instagram_url": "",
+    "telegram_url": "",
+    "whatsapp_url": "",
+    "updated_at": "2026-12-28T17:23:58.885Z"
+  }
+},
+{
+  "model": "storefront.homepagehero",
+  "pk": 1,
+  "fields": {
+    "eyebrow": "به دموی وبسایت فروشگاهی وبیسیوس خوش اومدی",
+    "title": "پکیجی کامل.",
+    "highlight_text": "شروعی آسان.",
+    "description": "محصولاتت رو با تجربه‌ای ساده، سریع و مطمئن بفروش.",
+    "image": "",
+    "button_text": "مشاهده دسته‌بندی‌ها",
+    "button_url": "/catalog/",
+    "secondary_button_text": "محصولات منتخب",
+    "secondary_button_url": "#featured",
+    "is_active": true,
+    "updated_at": "2026-12-28T17:17:06.456Z"
+  }
+}
+]

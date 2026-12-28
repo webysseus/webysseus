@@ -70,3 +70,7 @@ var/*.sqlite3
 var/*.sqlite3-*
 db.sqlite3
 var/db.sqlite3
+
+# Local deployment test data
+var/
+deployment_seed.json

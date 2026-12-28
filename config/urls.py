@@ -1,9 +1,10 @@
-
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path, re_path
+
+from django.views.static import serve
 
 from apps.accounts.oauth_views import google_login
 from apps.storefront.views import home
@@ -92,4 +93,17 @@ if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,
+    )
+
+
+# Temporary media serving for the Render demo only.
+# Do not use this as a permanent production media solution.
+if getattr(settings, "DEMO_SERVE_MEDIA", False):
+    urlpatterns.insert(
+        0,
+        re_path(
+            r"^media/(?P<path>.*)$",
+            serve,
+            {"document_root": settings.MEDIA_ROOT},
+        ),
     )

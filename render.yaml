@@ -1,0 +1,62 @@
+
+services:
+  - type: web
+    name: webysseus-demo
+    runtime: python
+    plan: free
+
+    buildCommand: >
+      pip install -r requirements/base.txt &&
+      python manage.py collectstatic --noinput
+
+    startCommand: >
+      python manage.py migrate --noinput &&
+      python manage.py restore_demo_data &&
+      gunicorn config.wsgi:application
+      --bind 0.0.0.0:$PORT
+      --workers 1
+      --threads 4
+      --timeout 120
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.7
+
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+
+      - key: DJANGO_ALLOWED_HOSTS
+        value: .onrender.com,localhost,127.0.0.1
+
+      - key: DJANGO_CSRF_TRUSTED_ORIGINS
+        value: https://*.onrender.com
+
+      - key: DJANGO_DB_PATH
+        value: /tmp/webysseus.sqlite3
+
+      - key: DJANGO_MEDIA_ROOT
+        value: /tmp/webysseus-media
+
+      - key: DEMO_SERVE_MEDIA
+        value: "true"
+
+      - key: DJANGO_SECURE_SSL_REDIRECT
+        value: "true"
+
+      - key: DJANGO_SESSION_COOKIE_SECURE
+        value: "true"
+
+      - key: DJANGO_CSRF_COOKIE_SECURE
+        value: "true"
+
+      - key: DJANGO_SECURE_PROXY_SSL_HEADER
+        value: "true"
+
+      - key: DJANGO_SECURE_HSTS_SECONDS
+        value: "0"
+
+      - key: ZARINPAL_SANDBOX
+        value: "true"
