@@ -1,0 +1,28 @@
+{% extends "storefront/base.html" %}
+
+{% block content %}
+<section class="customer-page">
+    <div class="customer-card">
+        <h1>درخواست‌های مرجوعی من</h1>
+
+        {% for item in return_requests %}
+            <article class="order-card">
+                <h3>{{ item.request_number }}</h3>
+
+                <p>شماره سفارش: {{ item.order.order_number }}</p>
+                <p>وضعیت: {{ item.get_status_display }}</p>
+                <p>تاریخ ثبت: {{ item.created_at|date:"Y/m/d H:i" }}</p>
+
+                <a
+                    class="button button-secondary"
+                    href="{% url 'returns:detail' item.request_number %}"
+                >
+                    مشاهده جزئیات
+                </a>
+            </article>
+        {% empty %}
+            <p>هنوز درخواستی ثبت نکرده‌اید.</p>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

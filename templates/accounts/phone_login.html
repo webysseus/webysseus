@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}ورود یا ثبت‌نام | Webysseus{% endblock %}
+
+{% block content %}
+
+<section class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <div class="auth-heading">
+            <span class="eyebrow">WELCOME TO WEBYSSEUS</span>
+
+            <h1>ورود یا ثبت‌نام</h1>
+
+            <p>
+                برای ورود به حساب کاربری یا ساخت حساب جدید،
+                شماره موبایل خود را وارد کنید.
+            </p>
+        </div>
+
+        <form method="post" novalidate>
+
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.phone_number.id_for_label }}">
+                    شماره موبایل
+                </label>
+
+                {{ form.phone_number }}
+
+                {% for error in form.phone_number.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            {% if form.non_field_errors %}
+                {% for error in form.non_field_errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            {% endif %}
+
+            <button type="submit" class="primary-button">
+                دریافت کد تأیید
+            </button>
+
+        </form>
+
+        {% include "accounts/partials/auth_methods.html" with current_auth_method="phone" %}
+
+        <p class="auth-note">
+            با ادامه، شماره موبایل شما برای احراز هویت استفاده می‌شود.
+        </p>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}سفارش‌های من | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="customer-page">
+    <div class="customer-page-header">
+        <p class="eyebrow">MY ACCOUNT</p>
+        <h1>سفارش‌های من</h1>
+    </div>
+
+    {% if orders %}
+        <div class="order-list">
+            {% for order in orders %}
+                <article class="customer-card order-list-card">
+                    <div>
+                        <span class="order-number">{{ order.order_number }}</span>
+                        <p>{{ order.created_at|date:"Y/m/d - H:i" }}</p>
+                    </div>
+
+                    <div>
+                        <span class="order-status">
+                            {{ order.get_status_display }}
+                        </span>
+                        <p>{{ order.total_rial|rial }} ریال</p>
+                    </div>
+
+                    <a
+                        class="button button-secondary"
+                        href="{% url 'orders:detail' order.order_number %}"
+                    >
+                        مشاهده سفارش
+                    </a>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="customer-card empty-state">
+            <h2>هنوز سفارشی ثبت نکرده‌اید.</h2>
+            <a href="{% url 'catalog:product_list' %}"
+               class="button button-primary">
+                مشاهده محصولات
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

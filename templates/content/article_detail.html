@@ -1,0 +1,69 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}{{ article.seo_title }} | مجله وبیسیوس{% endblock %}
+
+{% block meta_description %}{{ article.seo_description }}{% endblock %}
+
+{% block extra_head %}
+    {% if article.canonical_url %}
+        <link rel="canonical" href="{{ article.canonical_url }}">
+    {% endif %}
+
+    {% if article.no_index %}
+        <meta name="robots" content="noindex, nofollow">
+    {% endif %}
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{ article.seo_title }}">
+    <meta property="og:description" content="{{ article.seo_description }}">
+
+    {% if article.cover_image %}
+        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ article.cover_image.url }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<article class="container article-detail">
+
+    <header class="article-header">
+
+        {% if article.category %}
+            <span class="blog-category">{{ article.category.name }}</span>
+        {% endif %}
+
+        <h1>{{ article.title }}</h1>
+
+        <p class="article-excerpt">{{ article.excerpt }}</p>
+
+        <div class="article-meta">
+            {% if article.author %}
+                <span>{{ article.author.display_name|default:article.author.get_full_name }}</span>
+            {% endif %}
+
+            {% if article.published_at %}
+                <time>{{ article.published_at|date:"Y/m/d" }}</time>
+            {% endif %}
+        </div>
+
+    </header>
+
+    {% if article.cover_image %}
+        <img
+            class="article-cover"
+            src="{{ article.cover_image.url }}"
+            alt="{{ article.title }}"
+        >
+    {% endif %}
+
+    <div class="article-content">
+        {{ article.content|linebreaks }}
+    </div>
+
+    <footer class="article-footer">
+        <a class="text-link" href="{% url 'content:article_list' %}">
+            بازگشت به مجله
+        </a>
+    </footer>
+
+</article>
+{% endblock %}

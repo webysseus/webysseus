@@ -1,0 +1,139 @@
+<section class="product-detail-section product-reviews" id="reviews">
+
+    <div class="reviews-heading">
+        <div>
+            <span class="eyebrow">CUSTOMER FEEDBACK</span>
+            <h2>دیدگاه و امتیاز مشتریان</h2>
+            <p>تجربه خریداران این محصول را بخوانید.</p>
+        </div>
+
+        {% if request.user.is_authenticated %}
+            {% if own_review %}
+                <a
+                    class="button button-primary"
+                    href="{% url 'reviews:edit' own_review.pk %}"
+                >
+                    ویرایش دیدگاه من
+                </a>
+            {% else %}
+                <a
+                    class="button button-primary"
+                    href="{% url 'reviews:create' product.pk %}"
+                >
+                    ثبت دیدگاه
+                </a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'accounts:phone_login' %}">
+    ورود با شماره موبایل
+</a>
+
+<a href="{% url 'accounts:email_login' %}">
+    ورود با ایمیل
+</a>
+        {% endif %}
+    </div>
+
+    <div class="reviews-summary">
+
+        <div class="reviews-average">
+            <strong>{{ average_rating|floatformat:1 }}</strong>
+            <div class="review-stars" aria-label="میانگین امتیاز">
+                {% for value in "12345" %}
+                    {% if forloop.counter <= average_rating %}
+                        <span class="is-filled">★</span>
+                    {% else %}
+                        <span>★</span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <span>{{ total_reviews }} دیدگاه تأییدشده</span>
+        </div>
+
+        <div class="reviews-distribution">
+            {% for rating, data in distribution.items %}
+                <div class="rating-distribution-row">
+                    <span>{{ rating }} ستاره</span>
+                    <div class="rating-bar">
+                        <span style="width: {{ data.percentage }}%"></span>
+                    </div>
+                    <small>{{ data.count }}</small>
+                </div>
+            {% endfor %}
+        </div>
+
+    </div>
+
+    {% if own_review and own_review.status == "pending" %}
+        <p class="review-pending-notice">
+            دیدگاه شما ثبت شده و در انتظار بررسی مدیر فروشگاه است.
+        </p>
+    {% elif own_review and own_review.status == "rejected" %}
+        <p class="review-pending-notice">
+            دیدگاه قبلی شما تأیید نشده است. می‌توانید آن را ویرایش و دوباره ارسال کنید.
+        </p>
+    {% endif %}
+
+    <div class="review-list">
+
+        {% for review in page_obj %}
+            <article class="review-card">
+
+                <div class="review-card-heading">
+                    <div>
+                        <strong>{{ review.user.display_name|default:review.user.username }}</strong>
+
+                        {% if review.is_verified_purchase %}
+                            <span class="verified-purchase">
+                                خرید تأییدشده
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <time datetime="{{ review.created_at|date:'c' }}">
+                        {{ review.created_at|date:"Y/m/d" }}
+                    </time>
+                </div>
+
+                <div class="review-stars" aria-label="{{ review.rating }} از ۵">
+                    {% for value in "12345" %}
+                        <span class="{% if forloop.counter <= review.rating %}is-filled{% endif %}">★</span>
+                    {% endfor %}
+                </div>
+
+                <h3>{{ review.title }}</h3>
+                <p>{{ review.body|linebreaksbr }}</p>
+
+            </article>
+        {% empty %}
+            <div class="reviews-empty">
+                هنوز دیدگاهی برای این محصول ثبت نشده است.
+                اولین نفری باشید که تجربه خود را به اشتراک می‌گذارد.
+            </div>
+        {% endfor %}
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="reviews-pagination" aria-label="صفحه‌بندی دیدگاه‌ها">
+
+            {% if page_obj.has_previous %}
+                <a href="?reviews_page={{ page_obj.previous_page_number }}#reviews">
+                    قبلی
+                </a>
+            {% endif %}
+
+            <span>
+                صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+            </span>
+
+            {% if page_obj.has_next %}
+                <a href="?reviews_page={{ page_obj.next_page_number }}#reviews">
+                    بعدی
+                </a>
+            {% endif %}
+
+        </nav>
+    {% endif %}
+
+</section>

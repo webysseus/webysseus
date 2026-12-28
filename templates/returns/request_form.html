@@ -1,0 +1,44 @@
+{% extends "storefront/base.html" %}
+
+{% block content %}
+<section class="customer-page">
+    <div class="customer-card">
+        <h1>درخواست مرجوعی یا بازپرداخت</h1>
+
+        <p>
+            سفارش:
+            <strong>{{ order.order_number }}</strong>
+        </p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="message message-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="field-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="button button-primary">
+                ثبت درخواست
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

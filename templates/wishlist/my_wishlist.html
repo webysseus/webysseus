@@ -1,0 +1,64 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}علاقه‌مندی‌های من | وبیسیوس{% endblock %}
+
+{% block meta_description %}
+محصولات ذخیره‌شده و موردعلاقه شما در فروشگاه وبیسیوس.
+{% endblock %}
+
+{% block content %}
+<section class="catalog-section wishlist-page">
+    <div class="catalog-container">
+
+        <nav class="catalog-breadcrumb" aria-label="مسیر صفحه">
+            <a href="{% url 'home' %}">صفحه اصلی</a>
+            <span>/</span>
+            <a href="{% url 'accounts:dashboard' %}">حساب کاربری</a>
+            <span>/</span>
+            <span>علاقه‌مندی‌های من</span>
+        </nav>
+
+        <header class="catalog-heading">
+            <span class="eyebrow">حساب کاربری</span>
+            <h1>علاقه‌مندی‌های من</h1>
+            <p>محصولاتی که برای بررسی یا خرید در آینده ذخیره کرده‌اید.</p>
+        </header>
+
+        <div class="wishlist-summary">
+            <span>تعداد محصولات ذخیره‌شده</span>
+            <strong>{{ wishlist_items|length }}</strong>
+        </div>
+
+        {% if wishlist_items %}
+            <div class="product-grid">
+                {% for item in wishlist_items %}
+                    {% include "catalog/partials/product_card.html" with product=item.product %}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="wishlist-empty">
+                <div class="wishlist-empty-icon" aria-hidden="true">♡</div>
+                <h2>هنوز محصولی ذخیره نکرده‌اید</h2>
+                <p>
+                    در صفحه محصولات، با انتخاب دکمه علاقه‌مندی،
+                    محصولات موردنظرتان را اینجا ذخیره کنید.
+                </p>
+                <a
+                    href="{% url 'catalog:product_list' %}"
+                    class="primary-button"
+                >
+                    مشاهده محصولات
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="wishlist-back-link">
+            <a href="{% url 'accounts:dashboard' %}">
+                بازگشت به حساب کاربری
+            </a>
+        </div>
+
+    </div>
+</section>
+{% endblock %}

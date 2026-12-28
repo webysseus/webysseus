@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}ارسال دوباره ایمیل تأیید | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-heading">
+            <h1>ارسال دوباره لینک تأیید</h1>
+            <p>آدرس ایمیلی را که هنگام ثبت‌نام وارد کردید بنویسید.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">
+                    {{ form.email.label }}
+                </label>
+
+                {{ form.email }}
+
+                {% for error in form.email.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+            </div>
+
+            <button type="submit" class="button button-primary button-full">
+                ارسال لینک
+            </button>
+        </form>
+
+        {% include "accounts/partials/auth_methods.html" %}
+
+        <div class="auth-links">
+            <a href="{% url 'accounts:email_login' %}">بازگشت به ورود</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

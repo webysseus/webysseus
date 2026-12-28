@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="account-section">
+    <div class="account-container">
+
+        <div class="account-heading">
+            <h1>نشانی‌های من</h1>
+            <p>نشانی‌های تحویل سفارش‌های خود را مدیریت کنید.</p>
+        </div>
+
+        <a
+            href="{% url 'accounts:address_create' %}"
+            class="button button-primary"
+        >
+            افزودن نشانی جدید
+        </a>
+
+        {% for address in addresses %}
+            <article class="address-card">
+
+                <div class="address-card-heading">
+                    <h2>{{ address.recipient_name }}</h2>
+
+                    {% if address.is_default %}
+                        <span class="default-address-label">
+                            نشانی پیش‌فرض
+                        </span>
+                    {% endif %}
+                </div>
+
+                <p>{{ address.recipient_phone }}</p>
+
+                <p>
+                    {{ address.province }}، {{ address.city }}
+                </p>
+
+                <p>{{ address.address_line }}</p>
+
+                {% if address.alley %}
+                    <p>کوچه: {{ address.alley }}</p>
+                {% endif %}
+
+                {% if address.building_number %}
+                    <p>پلاک: {{ address.building_number }}</p>
+                {% endif %}
+
+                {% if address.unit %}
+                    <p>واحد: {{ address.unit }}</p>
+                {% endif %}
+
+                <p>کد پستی: {{ address.postal_code }}</p>
+
+                <div class="address-actions">
+
+                    <a
+                        href="{% url 'accounts:address_edit' address.id %}"
+                        class="button button-secondary"
+                    >
+                        ویرایش
+                    </a>
+
+                    {% if not address.is_default %}
+                        <form
+                            method="post"
+                            action="{% url 'accounts:address_set_default' address.id %}"
+                        >
+                            {% csrf_token %}
+                            <button
+                                type="submit"
+                                class="button button-secondary"
+                            >
+                                انتخاب به‌عنوان پیش‌فرض
+                            </button>
+                        </form>
+                    {% endif %}
+
+                    <form
+                        method="post"
+                        action="{% url 'accounts:address_delete' address.id %}"
+                        onsubmit="return confirm('از حذف این نشانی مطمئن هستید؟');"
+                    >
+                        {% csrf_token %}
+                        <button
+                            type="submit"
+                            class="button button-danger"
+                        >
+                            حذف
+                        </button>
+                    </form>
+
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="account-card empty-addresses">
+                <h2>هنوز نشانی‌ای ثبت نکرده‌اید.</h2>
+                <p>برای ثبت سفارش، ابتدا یک نشانی اضافه کنید.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+</section>
+{% endblock %}

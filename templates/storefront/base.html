@@ -1,0 +1,303 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="{{ storefront.default_theme }}">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        <meta name="theme-color" content="#f7f7f5">
+        
+    {% if storefront.favicon %}
+        <link rel="icon" href="{{ storefront.favicon.url }}">
+    {% endif %}
+    <title>{% block title %}{{ storefront.store_name }} | فروشگاه آنلاین{% endblock %}</title>
+
+    
+    <meta name="description" content="{% block meta_description %}{{ storefront.description }}{% endblock %}">
+    <meta name="theme-color" content="{{ storefront.primary_color }}">
+
+    {% if storefront.font_family == "Vazirmatn" %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100..900&display=swap" rel="stylesheet">
+    {% endif %}
+
+
+    <link rel="stylesheet" href="{% static 'css/storefront.css' %}">
+    <link rel="stylesheet" href="{% static 'css/customer-pages.css' %}">
+
+    <style>
+    :root {
+        --primary: {{ storefront.primary_color }};
+        --primary-hover: {{ storefront.primary_hover_color }};
+        --primary-soft: {{ storefront.primary_soft_color }};
+        --accent: {{ storefront.accent_color }};
+        --store-font: {% if storefront.font_family == "Vazirmatn" %}"Vazirmatn"{% elif storefront.font_family == "Tahoma" %}Tahoma{% else %}system-ui{% endif %};
+    }
+
+    body {
+        font-family: var(--store-font), Tahoma, Arial, sans-serif;
+    }
+    </style>
+
+    <script>
+(function () {
+    const defaultTheme = "{{ storefront.default_theme }}";
+    const allowOverride = {{ storefront.allow_customer_theme_override|yesno:"true,false" }};
+    let theme = defaultTheme;
+
+    if (allowOverride) {
+        try {
+            const savedTheme = localStorage.getItem("webysseus-theme");
+            if (savedTheme === "light" || savedTheme === "dark") {
+                theme = savedTheme;
+            }
+        } catch (error) {
+            // Use the administrator's default theme.
+        }
+    }
+    
+    document.documentElement.dataset.themeOverride = String(allowOverride);
+
+    document.documentElement.dataset.theme = theme;
+})();
+</script>
+
+
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+
+    {% if storefront.announcement_enabled and storefront.announcement_text %}
+    <div class="announcement-bar">
+        <p>{{ storefront.announcement_text }}</p>
+    </div>
+{% endif %}
+
+    <header class="site-header">
+
+        <div class="header-main container">
+
+            <a href="{% url 'home' %}" class="brand" aria-label="{{ storefront.store_name }}">
+    {% if storefront.logo %}
+        <img
+            src="{{ storefront.logo.url }}"
+            alt="{{ storefront.store_name }}"
+            style="max-width: 150px; max-height: 48px; object-fit: contain;"
+        >
+    {% else %}
+        <span class="brand-symbol">W</span>
+        <span class="brand-name">{{ storefront.brand_name_latin }}</span>
+    {% endif %}
+</a>
+
+            <form
+                class="header-search"
+                action="{% url 'catalog:product_list' %}"
+                method="get"
+                role="search"
+                data-search-autocomplete
+                data-suggestions-url="{% url 'catalog:product_suggestions' %}"
+            >
+                <span class="search-icon" aria-hidden="true">⌕</span>
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query|default:'' }}"
+                    placeholder="دنبال چه چیزی می‌گردید؟"
+                    aria-label="جستجوی محصولات"
+                    autocomplete="off"
+                    data-search-input
+                >
+
+                <button type="submit">جستجو</button>
+
+                <div
+                    class="search-suggestions"
+                    data-search-suggestions
+                    hidden
+                ></div>
+            </form>
+
+            <div class="header-actions">
+
+                {% if storefront.allow_customer_theme_override %}
+    <button
+        class="theme-toggle"
+        type="button"
+        aria-label="تغییر پوسته"
+        title="تغییر پوسته"
+    >
+        <span class="theme-icon" aria-hidden="true">☾</span>
+    </button>
+{% endif %}
+
+                {% if request.user.is_authenticated %}
+                    <a class="account-button" href="{% url 'accounts:dashboard' %}">
+                        <span aria-hidden="true">♙</span>
+                        <span>حساب کاربری</span>
+                    </a>
+                {% else %}
+                    <a class="account-button" href="{% url 'accounts:phone_login' %}">
+                        <span aria-hidden="true">♙</span>
+                        <span>ورود / ثبت‌نام</span>
+                    </a>
+                {% endif %}
+
+                
+                <a
+                    href="{% url 'cart:detail' %}"
+                    class="header-cart-link"
+                    aria-label="سبد خرید"
+                >
+                <svg
+                    class="header-cart-icon"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="23"
+                    height="23"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                <circle cx="9" cy="21" r="1"/>
+                <circle cx="20" cy="21" r="1"/>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+
+    
+
+    {% if cart_count %}
+        <span class="header-cart-count">
+            {{ cart_count }}
+        </span>
+    {% endif %}
+    </a>
+
+
+            </div>
+
+        </div>
+
+        <div class="navigation-border">
+            <nav class="main-navigation container">
+                <a href="{% url 'home' %}" class="nav-link">
+                    صفحه اصلی
+                </a>
+            
+                <a href="{% url 'catalog:product_list' %}" class="nav-link">
+                    محصولات
+                </a>
+            
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'accounts:dashboard' %}" class="nav-link">
+                        حساب کاربری
+                    </a>
+                
+                    <a href="{% url 'orders:list' %}" class="nav-link">
+                        سفارش‌های من
+                    </a>
+                
+                    <a href="{% url 'returns:list' %}" class="nav-link">
+                        مرجوعی و بازپرداخت
+                    </a>
+
+                    <a href="{% url 'notifications:list' %}" class="nav-link notification-nav-link">
+                        اعلان‌ها
+                        {% if unread_notification_count %}
+                            <span class="notification-nav-count">
+                                {{ unread_notification_count }}
+                            </span>
+                        {% endif %}
+                    </a>
+                {% endif %}
+
+                {% if request.user.is_authenticated and request.user.is_staff %}
+                    <a href="{% url 'admin:index' %}" class="nav-link">
+                        مدیریت
+                    </a>
+                
+                    <a href="{% url 'analytics:dashboard' %}" class="nav-link">
+                        گزارش‌های فروش
+                    </a>
+                {% endif %}
+            </nav>
+        </div>
+
+    </header>
+
+    <main class="page-main">
+
+        {% if messages %}
+            <div class="container global-messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="global-message global-message-{{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <footer class="site-footer">
+
+        <div class="container footer-grid">
+
+            <div class="footer-brand">
+                <a href="/" class="brand footer-logo">
+                    <span class="brand-symbol">W</span>
+                    <span class="brand-name">webysseus</span>
+                </a>
+
+                <p>{{ storefront.footer_description }}</p>
+            </div>
+
+            <div class="footer-column">
+                <h3>دسترسی سریع</h3>
+                <a href="/">صفحه اصلی</a>
+                <a href="{% url 'catalog:category_list' %}">دسته‌بندی محصولات</a>
+                {% if request.user.is_authenticated %}
+                    <a href="{% url 'accounts:dashboard' %}">حساب کاربری</a>
+                {% else %}
+                    <a href="{% url 'accounts:phone_login' %}">ورود به حساب</a>
+                {% endif %}
+                <a href="{% url 'content:article_list' %}">مجله وبیسیوس</a>
+                <a href="/content/pages/about-us/">درباره ما</a>
+                <a href="/content/pages/contact-us/">تماس با ما</a>
+                <a href="/content/pages/privacy/">حریم خصوصی</a>
+            </div>
+
+            <div class="footer-column">
+                <h3>راهنمای خرید</h3>
+                <a href="{% url 'catalog:category_list' %}">مشاهده دسته‌بندی‌ها</a>
+                <a href="{% url 'accounts:register' %}">ایجاد حساب</a>
+                <a href="{% url 'accounts:email_login' %}">ورود با رمز عبور</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <div class="container">
+                <p>
+                    © {% now "Y" %} وبیسیوس. تمامی حقوق محفوظ است.
+                </p>
+            </div>
+        </div>
+
+    </footer>
+
+    <script src="{% static 'js/storefront.js' %}" defer></script>
+    <script src="{% static 'js/catalog-search.js' %}" defer></script>
+
+    {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

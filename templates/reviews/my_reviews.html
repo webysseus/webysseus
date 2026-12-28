@@ -1,0 +1,87 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}دیدگاه‌های من | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="account-dashboard container">
+
+    <header class="account-welcome">
+        <div>
+            <span class="eyebrow">MY REVIEWS</span>
+            <h1>دیدگاه‌های من</h1>
+            <p>مدیریت و مشاهده دیدگاه‌هایی که برای محصولات ثبت کرده‌اید.</p>
+        </div>
+
+        <a href="{% url 'accounts:dashboard' %}" class="button button-secondary">
+            بازگشت به حساب کاربری
+        </a>
+    </header>
+
+    <div class="my-reviews-list">
+
+        {% for review in page_obj %}
+            <article class="account-information-card my-review-card">
+
+                <div class="review-card-heading">
+                    <div>
+                        <h2>{{ review.product.name }}</h2>
+                        <span class="review-status review-status-{{ review.status }}">
+                            {{ review.get_status_display }}
+                        </span>
+                    </div>
+
+                    <strong>{{ review.rating }} از ۵</strong>
+                </div>
+
+                <h3>{{ review.title }}</h3>
+                <p>{{ review.body|truncatechars:240 }}</p>
+
+                <div class="my-review-actions">
+                    <a
+                        class="button button-secondary"
+                        href="{% url 'reviews:edit' review.pk %}"
+                    >
+                        ویرایش
+                    </a>
+
+                    <form
+                        method="post"
+                        action="{% url 'reviews:delete' review.pk %}"
+                        onsubmit="return confirm('از حذف این دیدگاه مطمئن هستید؟');"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="button button-danger">
+                            حذف
+                        </button>
+                    </form>
+                </div>
+
+            </article>
+        {% empty %}
+            <div class="account-information-card">
+                <h2>هنوز دیدگاهی ثبت نکرده‌اید.</h2>
+                <p>پس از ثبت دیدگاه برای محصولات، آن‌ها در این بخش نمایش داده می‌شوند.</p>
+                <a href="{% url 'catalog:product_list' %}" class="button button-primary">
+                    مشاهده محصولات
+                </a>
+            </div>
+        {% endfor %}
+
+    </div>
+
+    {% if page_obj.has_other_pages %}
+        <nav class="reviews-pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}">قبلی</a>
+            {% endif %}
+
+            <span>صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}</span>
+
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">بعدی</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
+</section>
+{% endblock %}

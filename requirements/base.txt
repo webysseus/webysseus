@@ -1,0 +1,25 @@
+# ==========================================
+# WEBYSSEUS - BASE DEPENDENCIES
+# Python 3.13 / Django 5.2 LTS / SQLite
+# ==========================================
+
+# Web framework
+Django==5.2.11
+
+# Environment variable management
+django-environ==0.12.0
+
+# Production application server
+gunicorn==23.0.0
+
+# Static file management
+whitenoise==6.11.0
+
+# Google Auth
+django-allauth[socialaccount]==65.23.3
+
+Pillow==12.1.0
+
+requests==2.32.5
+
+psycopg[binary]>=3.2,<4.0

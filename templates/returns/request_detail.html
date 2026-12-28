@@ -1,0 +1,49 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block content %}
+<section class="customer-page">
+    <div class="customer-card">
+        <h1>جزئیات درخواست</h1>
+
+        <p>
+            کد درخواست:
+            <strong>{{ return_request.request_number }}</strong>
+        </p>
+
+        <p>سفارش: {{ return_request.order.order_number }}</p>
+        <p>نوع درخواست: {{ return_request.get_request_type_display }}</p>
+        <p>وضعیت: {{ return_request.get_status_display }}</p>
+        <p>دلیل: {{ return_request.reason }}</p>
+
+        <h2>محصولات</h2>
+
+        {% for item in return_request.items.all %}
+            <div class="order-card">
+                <strong>{{ item.order_item.product_name }}</strong>
+                <p>تعداد: {{ item.quantity }}</p>
+                <p>مبلغ: {{ item.line_total_rial|rial }}</p>
+            </div>
+        {% endfor %}
+
+        {% if return_request.staff_notes %}
+            <h2>توضیحات پشتیبانی</h2>
+            <p>{{ return_request.staff_notes }}</p>
+        {% endif %}
+
+        {% if return_request.refund %}
+            <h2>اطلاعات بازپرداخت</h2>
+            <p>مبلغ: {{ return_request.refund.amount_rial|rial }}</p>
+            <p>روش: {{ return_request.refund.get_method_display }}</p>
+            <p>وضعیت: {{ return_request.refund.get_status_display }}</p>
+
+            {% if return_request.refund.reference_number %}
+                <p>
+                    شماره پیگیری:
+                    {{ return_request.refund.reference_number }}
+                </p>
+            {% endif %}
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

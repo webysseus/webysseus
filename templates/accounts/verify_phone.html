@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}تأیید شماره موبایل | Webysseus{% endblock %}
+
+{% block content %}
+
+<section class="auth-wrapper">
+
+    <div class="auth-card">
+
+        <div class="auth-heading">
+
+            <span class="eyebrow">PHONE VERIFICATION</span>
+
+            <h1>تأیید شماره موبایل</h1>
+
+            <p>
+                کد ارسال‌شده به شماره زیر را وارد کنید:
+            </p>
+
+            <strong class="phone-display" dir="ltr">
+                {{ phone_number }}
+            </strong>
+
+        </div>
+
+        <form method="post" novalidate>
+
+            {% csrf_token %}
+
+            <div class="form-group">
+
+                <label for="{{ form.code.id_for_label }}">
+                    کد شش رقمی
+                </label>
+
+                {{ form.code }}
+
+                {% for error in form.code.errors %}
+                    <p class="field-error">{{ error }}</p>
+                {% endfor %}
+
+            </div>
+
+            <button type="submit" class="primary-button">
+                تأیید و ورود
+            </button>
+
+        </form>
+
+        <a href="{% url 'accounts:phone_login' %}" class="secondary-link">
+            تغییر شماره موبایل
+        </a>
+
+        {% include "accounts/partials/auth_methods.html" with current_auth_method="phone" %}
+
+    </div>
+
+</section>
+
+{% endblock %}

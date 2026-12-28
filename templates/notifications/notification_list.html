@@ -1,0 +1,95 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}اعلان‌های من | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="container notification-page">
+
+    <div class="notification-heading">
+        <div>
+            <span class="eyebrow">YOUR NOTIFICATIONS</span>
+            <h1>اعلان‌های من</h1>
+            <p>آخرین اتفاقات مربوط به سفارش‌ها و حساب کاربری شما</p>
+        </div>
+
+        {% if unread_count %}
+        <form method="post" action="{% url 'notifications:read_all' %}">
+            {% csrf_token %}
+            <button type="submit" class="button button-secondary">
+                خواندن همه اعلان‌ها
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if notifications %}
+
+        <div class="notification-list">
+
+            {% for notification in notifications %}
+
+            <article class="notification-card
+                {% if not notification.is_read %}is-unread{% endif %}">
+
+                <div class="notification-card-content">
+
+                    <div class="notification-card-meta">
+                        <span class="notification-category">
+                            {{ notification.get_category_display }}
+                        </span>
+
+                        <time>
+                            {{ notification.created_at|date:"Y/m/d - H:i" }}
+                        </time>
+
+                        {% if not notification.is_read %}
+                            <span class="notification-unread-dot"></span>
+                        {% endif %}
+                    </div>
+
+                    <h2>{{ notification.title }}</h2>
+
+                    <p>{{ notification.message|linebreaksbr }}</p>
+
+                    {% if notification.target_url %}
+                    <form
+                        method="post"
+                        action="{% url 'notifications:read' notification.pk %}"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="text-link">
+                            مشاهده جزئیات
+                        </button>
+                    </form>
+                    {% elif not notification.is_read %}
+                    <form
+                        method="post"
+                        action="{% url 'notifications:read' notification.pk %}"
+                    >
+                        {% csrf_token %}
+                        <button type="submit" class="text-link">
+                            علامت‌گذاری به‌عنوان خوانده‌شده
+                        </button>
+                    </form>
+                    {% endif %}
+
+                </div>
+
+            </article>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="notification-empty">
+            <div class="notification-empty-icon">♧</div>
+            <h2>هنوز اعلانی ندارید</h2>
+            <p>وقتی اتفاق جدیدی برای سفارش‌ها یا حساب شما رخ دهد، اینجا نمایش داده می‌شود.</p>
+        </div>
+
+    {% endif %}
+
+</section>
+{% endblock %}

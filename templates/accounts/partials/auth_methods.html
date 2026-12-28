@@ -1,0 +1,41 @@
+<nav class="auth-methods" aria-label="روش‌های ورود و ثبت‌نام">
+
+    <p class="auth-methods-title">روش دیگر ورود یا ثبت‌نام</p>
+
+    <a
+        href="{% url 'accounts:phone_login' %}"
+        class="auth-method-link{% if current_auth_method == 'phone' %} is-active{% endif %}"
+        {% if current_auth_method == 'phone' %}aria-current="page"{% endif %}
+    >
+        <span class="auth-method-icon">01</span>
+        <span>
+            <strong>ورود با موبایل</strong>
+            <small>دریافت کد یک‌بارمصرف پیامکی</small>
+        </span>
+    </a>
+
+    <a
+        href="{% url 'accounts:email_login' %}"
+        class="auth-method-link{% if current_auth_method == 'email' %} is-active{% endif %}"
+        {% if current_auth_method == 'email' %}aria-current="page"{% endif %}
+    >
+        <span class="auth-method-icon">02</span>
+        <span>
+            <strong>ورود با ایمیل و رمز عبور</strong>
+            <small>ورود با اطلاعات حساب کاربری</small>
+        </span>
+    </a>
+
+    <a
+        href="{% url 'accounts:register' %}"
+        class="auth-method-link{% if current_auth_method == 'register' %} is-active{% endif %}"
+        {% if current_auth_method == 'register' %}aria-current="page"{% endif %}
+    >
+        <span class="auth-method-icon">03</span>
+        <span>
+            <strong>ایجاد حساب کاربری</strong>
+            <small>ثبت‌نام و ساخت حساب جدید</small>
+        </span>
+    </a>
+
+</nav>

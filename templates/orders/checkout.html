@@ -1,0 +1,208 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}تکمیل سفارش | وبیسیوس{% endblock %}
+
+{% block content %}
+
+<section class="customer-page">
+
+    <div class="customer-page__header">
+        <h1>تکمیل سفارش</h1>
+        <p>نشانی تحویل و روش ارسال سفارش را انتخاب کنید.</p>
+    </div>
+
+    <div class="checkout-layout">
+
+        <div class="checkout-panel">
+
+            <form method="post" class="checkout-form">
+                {% csrf_token %}
+
+                <input type="hidden" name="action" value="create_order">
+
+                {% if form.non_field_errors %}
+                    <div class="form-errors">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div class="form-field">
+                    <label for="{{ form.address.id_for_label }}">
+                        {{ form.address.label }}
+                    </label>
+
+                    {{ form.address }}
+                    {{ form.address.errors }}
+                </div>
+
+                <div class="form-field">
+                    <label for="{{ form.shipping_rate.id_for_label }}">
+                        {{ form.shipping_rate.label }}
+                    </label>
+
+                    {{ form.shipping_rate }}
+                    {{ form.shipping_rate.errors }}
+
+                    <p class="form-help">
+                        هزینه نهایی ارسال پس از انتخاب روش ارسال محاسبه می‌شود.
+                    </p>
+                </div>
+
+                <div class="form-field">
+                    <label for="{{ form.customer_notes.id_for_label }}">
+                        {{ form.customer_notes.label }}
+                    </label>
+
+                    {{ form.customer_notes }}
+                    {{ form.customer_notes.errors }}
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    ثبت سفارش و ادامه پرداخت
+                </button>
+
+            </form>
+
+        </div>
+
+        <aside class="checkout-summary">
+
+            <h2>خلاصه سفارش</h2>
+
+            <div class="checkout-summary-rows">
+
+                <div class="checkout-summary-row">
+                    <span>تعداد محصولات</span>
+                    <strong>{{ cart_count }}</strong>
+                </div>
+
+                <div class="checkout-summary-row">
+                    <span>جمع محصولات</span>
+                    <strong>{{ cart_subtotal_rial|rial }} ریال</strong>
+                </div>
+
+                {% if applied_coupon %}
+
+                    <div class="checkout-summary-row checkout-discount-row">
+                        <span>تخفیف ({{ applied_coupon.code }})</span>
+
+                        <strong>
+                            - {{ coupon_discount_rial|rial }} ریال
+                        </strong>
+                    </div>
+
+                {% endif %}
+
+                <div class="checkout-summary-row checkout-total-row">
+                    <span>جمع پس از تخفیف</span>
+
+                    <strong>
+                        {{ checkout_total_before_shipping|rial }} ریال
+                    </strong>
+                </div>
+
+                <p class="form-help">
+                    هزینه ارسال پس از تأیید روش ارسال به مبلغ نهایی اضافه می‌شود.
+                </p>
+
+            </div>
+
+            <div class="checkout-coupon">
+
+                <h3>کد تخفیف</h3>
+
+                {% if applied_coupon %}
+
+                    <div class="checkout-applied-coupon">
+                        <div>
+                            <strong>{{ applied_coupon.code }}</strong>
+                            <p>کد تخفیف با موفقیت اعمال شده است.</p>
+                        </div>
+
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove_coupon">
+
+                            <button type="submit" class="checkout-remove-coupon">
+                                حذف
+                            </button>
+                        </form>
+                    </div>
+
+                {% else %}
+
+                    <form method="post" class="checkout-coupon-form">
+                        {% csrf_token %}
+
+                        <input
+                            type="hidden"
+                            name="action"
+                            value="apply_coupon"
+                        >
+
+                        <input
+                            type="text"
+                            name="coupon_code"
+                            placeholder="کد تخفیف را وارد کنید"
+                            maxlength="40"
+                            required
+                        >
+
+                        <button type="submit" class="btn btn-primary">
+                            اعمال کد
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </div>
+
+            <div class="checkout-shipping-information">
+
+                <h3>اطلاعات ارسال</h3>
+
+                <p>
+                    هزینه ارسال بر اساس محدوده جغرافیایی، روش انتخابی و
+                    مبلغ کالاها محاسبه می‌شود.
+                </p>
+
+                <p>
+                    پس از ثبت سفارش، هزینه ارسال در جزئیات سفارش ثبت
+                    خواهد شد.
+                </p>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const addressSelect = document.getElementById("id_address");
+
+    if (!addressSelect) return;
+
+    addressSelect.addEventListener("change", function () {
+
+        const url = new URL(window.location.href);
+
+        if (this.value) {
+            url.searchParams.set("address", this.value);
+        } else {
+            url.searchParams.delete("address");
+        }
+
+        window.location.href = url.toString();
+
+    });
+
+});
+</script>
+
+{% endblock %}

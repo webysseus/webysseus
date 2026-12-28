@@ -1,0 +1,470 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags catalog_tags review_tags %}
+
+{% block title %}
+    {{ product.seo_title|default:product.name }} | وبیسیوس
+{% endblock %}
+
+{% block meta_description %}
+    {{ product.seo_description|default:product.short_description }}
+{% endblock %}
+
+{% block content %}
+
+<section class="catalog-section">
+    <div class="catalog-container">
+
+        <nav class="catalog-breadcrumb">
+            <a href="/">صفحه اصلی</a>
+            <span>/</span>
+            <a href="{% url 'catalog:product_list' %}">محصولات</a>
+
+            {% if product.primary_category %}
+                <span>/</span>
+                <a href="{{ product.primary_category.get_absolute_url }}">
+                    {{ product.primary_category.name }}
+                </a>
+            {% endif %}
+
+            <span>/</span>
+            <span>{{ product.name }}</span>
+        </nav>
+
+        <div class="product-detail-layout">
+
+            <div class="product-gallery" data-product-gallery>
+
+                {% with primary_image=images|first %}
+                    <div class="product-main-image">
+
+                        {% if primary_image %}
+                            <button
+                                type="button"
+                                class="product-main-image-button"
+                                data-gallery-open
+                                aria-label="نمایش بزرگ تصویر محصول"
+                            >
+                                <img
+                                    src="{{ primary_image.image.url }}"
+                                    alt="{{ primary_image.alt_text|default:product.name }}"
+                                    data-gallery-main
+                                >
+                                <span class="product-image-zoom-hint">
+                                    بزرگ‌نمایی تصویر
+                                </span>
+                            </button>
+                        {% else %}
+                            <div class="product-detail-placeholder">
+                                <span>W</span>
+                            </div>
+                        {% endif %}
+
+                        {% if product.has_discount %}
+                            <span class="discount-label">تخفیف ویژه</span>
+                        {% endif %}
+                    </div>
+                {% endwith %}
+
+                {% if images|length > 1 %}
+                    <div class="product-thumbnail-grid" aria-label="تصاویر دیگر محصول">
+                        {% for image in images %}
+                            <button
+                                type="button"
+                                class="product-thumbnail{% if forloop.first %} is-active{% endif %}"
+                                data-gallery-thumbnail
+                                data-image-src="{{ image.image.url }}"
+                                data-image-alt="{{ image.alt_text|default:product.name }}"
+                                aria-label="نمایش تصویر {{ forloop.counter }}"
+                                aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}"
+                            >
+                                <img
+                                    src="{{ image.image.url }}"
+                                    alt=""
+                                    loading="lazy"
+                                >
+                            </button>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+            </div>
+
+            <div class="product-detail-information">
+
+                {% if product.primary_category %}
+                    <a
+                        class="product-category-label"
+                        href="{{ product.primary_category.get_absolute_url }}"
+                    >
+                        {{ product.primary_category.name }}
+                    </a>
+                {% endif %}
+
+                <h1>{{ product.name }}</h1>
+
+                {% if product.short_description %}
+                    <p class="product-detail-short-description">
+                        {{ product.short_description }}
+                    </p>
+                {% endif %}
+
+                <div class="product-detail-price">
+                    {% if product.has_discount %}
+                        <del>
+                            {{ product.compare_at_price_rial|rial }} ریال
+                        </del>
+                    {% endif %}
+
+                    <strong>
+                        {{ product.price_rial|rial }}
+                        <small>ریال</small>
+                    </strong>
+                </div>
+
+                {% include "cart/partials/add_to_cart_form.html" with product=product %}
+                {% include "wishlist/partials/toggle_button.html" with product=product %}
+
+                <div class="product-detail-meta">
+                    <div>
+                        <span>شناسه کالا</span>
+                        <strong>{{ product.sku }}</strong>
+                    </div>
+
+                    <div>
+                        <span>نوع محصول</span>
+                        <strong>{{ product.get_product_type_display }}</strong>
+                    </div>
+
+                    <div>
+                        <span>وضعیت</span>
+                        <strong>موجود در فروشگاه</strong>
+                    </div>
+                </div>
+
+                {% if product.categories.all %}
+                    <div class="product-detail-categories">
+                        <span>دسته‌بندی‌ها:</span>
+
+                        {% for category in product.categories.all %}
+                            <a href="{{ category.get_absolute_url }}">
+                                {{ category.name }}
+                            </a>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% if variants %}
+            <section class="product-detail-section">
+                <h2>تنوع‌های محصول</h2>
+
+                <div class="product-variants-grid">
+                    {% for variant in variants %}
+                        <article class="product-variant-card">
+                            <h3>{{ variant.name|default:"مدل محصول" }}</h3>
+
+                            <p>
+                                شناسه تنوع:
+                                <strong>{{ variant.sku }}</strong>
+                            </p>
+
+                            {% if variant.option_values %}
+                                <div class="variant-options">
+                                    {% for key, value in variant.option_values.items %}
+                                        <span>{{ key }}: {{ value }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+
+                            <div class="variant-price">
+                                {{ variant|effective_variant_price:product|rial }} ریال
+                            </div>
+                        </article>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if attribute_values %}
+            <section class="product-detail-section">
+                <h2>مشخصات محصول</h2>
+
+                <div class="product-specifications">
+                    {% for item in attribute_values %}
+                        <div class="product-specification-row">
+                            <span>{{ item.attribute.name }}</span>
+                            <strong>{{ item|attribute_display }}</strong>
+                        </div>
+                    {% endfor %}
+                </div>
+            </section>
+        {% endif %}
+
+        {% if product.description %}
+            <section class="product-detail-section">
+                <h2>توضیحات محصول</h2>
+                <div class="product-long-description">
+                    {{ product.description|linebreaks }}
+                </div>
+            </section>
+        {% endif %}
+
+        {% product_reviews product %}
+
+    </div>
+</section>
+
+{% if images %}
+    <div
+        class="product-image-lightbox"
+        data-gallery-lightbox
+        role="dialog"
+        aria-modal="true"
+        aria-label="نمایش تصویر محصول"
+        aria-hidden="true"
+        hidden
+    >
+        <button
+            type="button"
+            class="product-lightbox-close"
+            data-gallery-close
+            aria-label="بستن تصویر"
+        >
+            &times;
+        </button>
+
+        <img
+            src="{{ images.0.image.url }}"
+            alt="{{ images.0.alt_text|default:product.name }}"
+            data-gallery-lightbox-image
+        >
+    </div>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // ==========================================
+    // PRODUCT IMAGE GALLERY
+    // ==========================================
+
+    const gallery = document.querySelector("[data-product-gallery]");
+
+    if (gallery) {
+        const mainImage = gallery.querySelector("[data-gallery-main]");
+        const openButton = gallery.querySelector("[data-gallery-open]");
+        const thumbnails = gallery.querySelectorAll("[data-gallery-thumbnail]");
+
+        const lightbox = document.querySelector("[data-gallery-lightbox]");
+        const lightboxImage = lightbox
+            ? lightbox.querySelector("[data-gallery-lightbox-image]")
+            : null;
+
+        const closeButton = lightbox
+            ? lightbox.querySelector("[data-gallery-close]")
+            : null;
+
+        // Change the main image and synchronize the lightbox.
+        function changeGalleryImage(src, alt) {
+            if (!mainImage || !src) return;
+
+            mainImage.src = src;
+            mainImage.alt = alt || "";
+
+            if (lightboxImage) {
+                lightboxImage.src = src;
+                lightboxImage.alt = alt || "";
+            }
+        }
+
+        // Thumbnail click events.
+        thumbnails.forEach(function (thumbnail) {
+            thumbnail.addEventListener("click", function () {
+                const imageSrc = thumbnail.dataset.imageSrc;
+                const imageAlt = thumbnail.dataset.imageAlt;
+
+                changeGalleryImage(imageSrc, imageAlt);
+
+                thumbnails.forEach(function (item) {
+                    item.classList.remove("is-active");
+                    item.setAttribute("aria-pressed", "false");
+                });
+
+                thumbnail.classList.add("is-active");
+                thumbnail.setAttribute("aria-pressed", "true");
+            });
+        });
+
+        // Open the lightbox.
+        function openLightbox() {
+            if (!lightbox || !lightboxImage || !mainImage) return;
+
+            lightboxImage.src = mainImage.src;
+            lightboxImage.alt = mainImage.alt;
+
+            lightbox.hidden = false;
+            lightbox.classList.add("is-open");
+            document.body.style.overflow = "hidden";
+
+            if (closeButton) closeButton.focus();
+        }
+
+        // Close the lightbox.
+        function closeLightbox() {
+            if (!lightbox) return;
+
+            lightbox.classList.remove("is-open");
+            lightbox.hidden = true;
+            document.body.style.overflow = "";
+        }
+
+        if (openButton) {
+            openButton.addEventListener("click", openLightbox);
+        }
+
+        if (closeButton) {
+            closeButton.addEventListener("click", closeLightbox);
+        }
+
+        // Clicking the dark backdrop closes the lightbox.
+        if (lightbox) {
+            lightbox.addEventListener("click", function (event) {
+                if (event.target === lightbox) {
+                    closeLightbox();
+                }
+            });
+        }
+
+        // Escape key closes the lightbox.
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape" && lightbox && !lightbox.hidden) {
+                closeLightbox();
+            }
+        });
+    }
+
+
+    // ==========================================
+    // STOCK-AWARE QUANTITY SELECTOR
+    // ==========================================
+
+    document.querySelectorAll("[data-quantity-control]").forEach(function (control) {
+        const form = control.closest("[data-add-to-cart-form]");
+        const input = control.querySelector("[data-quantity-input]");
+        const decrease = control.querySelector("[data-quantity-decrease]");
+        const increase = control.querySelector("[data-quantity-increase]");
+
+        if (!input || !decrease || !increase) return;
+
+        const variantSelector = form
+            ? form.querySelector("[data-variant-selector]")
+            : null;
+
+        const submitButton = form
+            ? form.querySelector("[data-cart-submit]")
+            : null;
+
+        const stockMessage = form
+            ? form.querySelector("[data-stock-message]")
+            : null;
+
+        const maximumPerItem = 99;
+        const productStock = control.dataset.productAvailable;
+
+        function getAvailableStock() {
+            if (variantSelector) {
+                const option = variantSelector.options[
+                    variantSelector.selectedIndex
+                ];
+
+                if (!option || !option.value) return 0;
+
+                return Number(option.dataset.available) || 0;
+            }
+
+            if (productStock === "unlimited") return null;
+
+            return Number(productStock) || 0;
+        }
+
+        function updateQuantity(value) {
+            const available = getAvailableStock();
+
+            if (available === 0) {
+                input.value = 1;
+                input.max = 1;
+
+                decrease.disabled = true;
+                increase.disabled = true;
+
+                if (submitButton) submitButton.disabled = true;
+
+                if (stockMessage) {
+                    stockMessage.textContent = variantSelector && !variantSelector.value
+                        ? "ابتدا تنوع محصول را انتخاب کنید."
+                        : "این محصول در حال حاضر موجود نیست.";
+                }
+
+                return;
+            }
+
+            const maximum = available === null
+                ? maximumPerItem
+                : Math.min(maximumPerItem, available);
+
+            let quantity = Number.parseInt(value, 10);
+
+            if (!Number.isFinite(quantity)) {
+                quantity = 1;
+            }
+
+            quantity = Math.max(1, Math.min(quantity, maximum));
+
+            input.value = quantity;
+            input.max = maximum;
+
+            decrease.disabled = quantity <= 1;
+            increase.disabled = quantity >= maximum;
+
+            if (submitButton) {
+                submitButton.disabled = false;
+            }
+
+            if (stockMessage) {
+                stockMessage.textContent = available === null
+                    ? "محدودیت موجودی انبار ندارد."
+                    : "حداکثر تعداد قابل سفارش: " + maximum;
+            }
+        }
+
+        decrease.addEventListener("click", function () {
+            updateQuantity(Number(input.value) - 1);
+        });
+
+        increase.addEventListener("click", function () {
+            updateQuantity(Number(input.value) + 1);
+        });
+
+        input.addEventListener("change", function () {
+            updateQuantity(input.value);
+        });
+
+        input.addEventListener("blur", function () {
+            updateQuantity(input.value);
+        });
+
+        if (variantSelector) {
+            variantSelector.addEventListener("change", function () {
+                updateQuantity(1);
+            });
+        }
+
+        updateQuantity(input.value);
+    });
+
+});
+</script>
+
+{% endblock %}

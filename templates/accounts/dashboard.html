@@ -1,0 +1,146 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}حساب کاربری | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="account-dashboard container">
+
+    <header class="account-welcome">
+        <div>
+            <span class="eyebrow">MY ACCOUNT</span>
+
+            <h1>
+                سلام،
+                {{ request.user.display_name|default:request.user.username }}
+            </h1>
+
+            <p>
+                به پنل حساب کاربری خود خوش آمدید.
+                از اینجا می‌توانید تمام اطلاعات و سفارش‌های خود را مدیریت کنید.
+            </p>
+        </div>
+
+        <a href="{% url 'accounts:profile' %}" class="button button-primary">
+            ویرایش پروفایل
+        </a>
+    </header>
+
+    <div class="account-dashboard-grid">
+
+        <a href="{% url 'accounts:profile' %}" class="account-action-card">
+            <span class="account-action-icon">♙</span>
+            <div>
+                <h2>اطلاعات شخصی</h2>
+                <p>ویرایش نام و اطلاعات حساب کاربری</p>
+            </div>
+            <span class="account-action-arrow">←</span>
+        </a>
+
+        <a href="{% url 'orders:list' %}" class="account-action-card">
+            <span class="account-action-icon">▤</span>
+            <div>
+                <h2>سفارش‌های من</h2>
+                <p>مشاهده سفارش‌ها و وضعیت ارسال</p>
+            </div>
+            <span class="account-action-arrow">←</span>
+        </a>
+
+        <a href="{% url 'returns:list' %}" class="account-action-card">
+            <span class="account-action-icon">↩</span>
+            <div>
+                <h2>مرجوعی و بازپرداخت</h2>
+                <p>پیگیری درخواست‌های مرجوعی و بازپرداخت</p>
+            </div>
+            <span class="account-action-arrow">←</span>
+        </a>
+
+        <a href="{% url 'accounts:address_list' %}" class="account-action-card">
+            <span class="account-action-icon">⌖</span>
+            <div>
+                <h2>نشانی‌های من</h2>
+                <p>مدیریت نشانی‌های ارسال سفارش</p>
+            </div>
+            <span class="account-action-arrow">←</span>
+        </a>
+
+        <a href="{% url 'reviews:my_reviews' %}" class="account-action-card">
+    <span class="account-action-icon">★</span>
+    <div>
+        <h2>دیدگاه‌های من</h2>
+        <p>مدیریت امتیازها و دیدگاه‌های ثبت‌شده</p>
+    </div>
+    <span class="account-action-arrow">←</span>
+</a>
+
+<a href="{% url 'wishlist:my_wishlist' %}" class="account-action-card">
+    <span class="account-action-icon">♡</span>
+    <div>
+        <h2>علاقه‌مندی‌های من</h2>
+        <p>مشاهده و مدیریت محصولات ذخیره‌شده</p>
+        {% if wishlist_count %}
+            <span>{{ wishlist_count }} محصول ذخیره‌شده</span>
+        {% endif %}
+    </div>
+    <span class="account-action-arrow">←</span>
+</a>
+
+    </div>
+
+    <section class="account-information-card">
+        <div class="account-information-heading">
+            <div>
+                <span class="eyebrow">ACCOUNT INFORMATION</span>
+                <h2>اطلاعات حساب</h2>
+            </div>
+
+            <a href="{% url 'accounts:profile' %}" class="text-link">
+                ویرایش اطلاعات
+            </a>
+        </div>
+
+        <div class="account-information-grid">
+
+            <div class="account-information-item">
+                <span>نام نمایشی</span>
+                <strong>
+                    {{ request.user.display_name|default:"ثبت نشده" }}
+                </strong>
+            </div>
+
+            <div class="account-information-item">
+                <span>ایمیل</span>
+                <strong>
+                    {{ request.user.email|default:"ثبت نشده" }}
+                </strong>
+            </div>
+
+            <div class="account-information-item">
+                <span>شماره موبایل</span>
+                <strong dir="ltr">
+                    {{ request.user.phone_number|default:"ثبت نشده" }}
+                </strong>
+            </div>
+
+            <div class="account-information-item">
+                <span>وضعیت تأیید ایمیل</span>
+                <strong>
+                    {% if request.user.email_verified %}
+                        تأیید شده
+                    {% else %}
+                        تأیید نشده
+                    {% endif %}
+                </strong>
+            </div>
+
+        </div>
+    </section>
+
+    <form method="post" action="{% url 'logout' %}" class="account-logout">
+        {% csrf_token %}
+        <button type="submit" class="button button-danger">
+            خروج از حساب کاربری
+        </button>
+    </form>
+
+</section>
+{% endblock %}

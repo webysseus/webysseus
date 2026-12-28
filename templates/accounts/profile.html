@@ -1,0 +1,105 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}ویرایش پروفایل | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="account-dashboard container">
+
+    <header class="account-page-heading">
+        <div>
+            <span class="eyebrow">PERSONAL INFORMATION</span>
+            <h1>ویرایش پروفایل</h1>
+            <p>اطلاعات شخصی خود را مدیریت کنید.</p>
+        </div>
+
+        <a href="{% url 'accounts:dashboard' %}" class="button button-secondary">
+            بازگشت به حساب کاربری
+        </a>
+    </header>
+
+    <div class="account-profile-layout">
+
+        <aside class="account-sidebar">
+            <a href="{% url 'accounts:dashboard' %}">نمای کلی حساب</a>
+            <a href="{% url 'accounts:profile' %}" class="active">اطلاعات شخصی</a>
+            <a href="{% url 'orders:list' %}">سفارش‌های من</a>
+            <a href="{% url 'returns:list' %}">مرجوعی و بازپرداخت</a>
+            <a href="{% url 'accounts:address_list' %}">نشانی‌های من</a>
+        </aside>
+
+        <div class="account-profile-content">
+
+            <div class="account-information-card">
+                <h2>اطلاعات شخصی</h2>
+
+                <form method="post">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="form-errors">
+                            {{ form.non_field_errors }}
+                        </div>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="account-form-field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}
+                            </label>
+
+                            {{ field }}
+
+                            {% if field.errors %}
+                                <div class="form-errors">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+
+                    <button type="submit" class="button button-primary">
+                        ذخیره تغییرات
+                    </button>
+                </form>
+            </div>
+
+            <div class="account-information-card">
+                <h2>اطلاعات ورود و امنیت</h2>
+
+                <div class="account-information-grid">
+
+                    <div class="account-information-item">
+                        <span>ایمیل</span>
+                        <strong>{{ request.user.email|default:"ثبت نشده" }}</strong>
+                    </div>
+
+                    <div class="account-information-item">
+                        <span>تأیید ایمیل</span>
+                        <strong>
+                            {% if request.user.email_verified %}
+                                تأیید شده
+                            {% else %}
+                                تأیید نشده
+                            {% endif %}
+                        </strong>
+                    </div>
+
+                    <div class="account-information-item">
+                        <span>شماره موبایل</span>
+                        <strong dir="ltr">
+                            {{ request.user.phone_number|default:"ثبت نشده" }}
+                        </strong>
+                    </div>
+
+                </div>
+
+                <a href="{% url 'accounts:address_list' %}" class="text-link">
+                    مدیریت نشانی‌ها
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</section>
+{% endblock %}

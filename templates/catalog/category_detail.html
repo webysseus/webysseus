@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+
+{% block title %}
+    {{ category.seo_title|default:category.name }} | وبیسیوس
+{% endblock %}
+
+{% block meta_description %}
+    {{ category.seo_description|default:category.description }}
+{% endblock %}
+
+{% block content %}
+
+<section class="catalog-section">
+
+    <div class="catalog-container">
+
+        <nav class="catalog-breadcrumb">
+            <a href="/">صفحه اصلی</a>
+            <span>/</span>
+            <a href="{% url 'catalog:category_list' %}">
+                دسته‌بندی‌ها
+            </a>
+            <span>/</span>
+            <span>{{ category.name }}</span>
+        </nav>
+
+        <header class="catalog-heading">
+            <span class="eyebrow">دسته‌بندی فروشگاه</span>
+            <h1>{{ category.name }}</h1>
+
+            {% if category.description %}
+                <p>{{ category.description }}</p>
+            {% endif %}
+        </header>
+
+        {% if subcategories %}
+            <section class="catalog-subcategories">
+
+                <h2>زیر دسته‌بندی‌ها</h2>
+
+                <div class="category-grid">
+
+                    {% for child in subcategories %}
+
+                        <a
+                            href="{{ child.get_absolute_url }}"
+                            class="category-card category-card-link"
+                        >
+
+                            {% if child.image %}
+                                <img
+                                    src="{{ child.image.url }}"
+                                    alt="{{ child.name }}"
+                                    class="category-image"
+                                    loading="lazy"
+                                >
+                            {% endif %}
+
+                            <div class="category-card-content">
+                                <h3>{{ child.name }}</h3>
+                                <span>مشاهده دسته‌بندی ←</span>
+                            </div>
+
+                        </a>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+        {% endif %}
+
+        <section class="category-products">
+
+            <div class="product-results-heading">
+                <h2>محصولات این دسته‌بندی</h2>
+                <span>{{ page_obj.paginator.count }} محصول</span>
+            </div>
+
+            <form method="get" class="category-product-search">
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search_query }}"
+                    placeholder="جستجو در این دسته‌بندی..."
+                    aria-label="جستجو در دسته‌بندی"
+                >
+
+                <select name="sort" aria-label="مرتب‌سازی محصولات">
+                    <option value="newest" {% if sort == "newest" %}selected{% endif %}>
+                        جدیدترین
+                    </option>
+                    <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>
+                        ارزان‌ترین
+                    </option>
+                    <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>
+                        گران‌ترین
+                    </option>
+                </select>
+
+                <button type="submit" class="button button-primary">
+                    جستجو
+                </button>
+
+            </form>
+
+            <div class="product-grid">
+
+                {% for product in products %}
+                    {% include "catalog/partials/product_card.html" with product=product %}
+                {% empty %}
+
+                    <div class="empty-state">
+                        <h3>هنوز محصولی در این دسته‌بندی وجود ندارد</h3>
+                        <p>بعداً دوباره بررسی کنید.</p>
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination" aria-label="صفحه‌بندی محصولات">
+
+                    {% if page_obj.has_previous %}
+                        <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.previous_page_number }}">
+                            قبلی
+                        </a>
+                    {% endif %}
+
+                    <span>
+                        صفحه {{ page_obj.number }}
+                        از {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?{% if query_string %}{{ query_string }}&{% endif %}page={{ page_obj.next_page_number }}">
+                            بعدی
+                        </a>
+                    {% endif %}
+
+                </nav>
+            {% endif %}
+
+        </section>
+
+        {% if attributes %}
+            <section class="category-attributes">
+
+                <h2>ویژگی‌های این دسته‌بندی</h2>
+
+                {% for assignment in attributes %}
+
+                    <article class="attribute-row">
+
+                        <div>
+                            <strong>
+                                {{ assignment.attribute.name }}
+                            </strong>
+
+                            <span class="attribute-type">
+                                {{ assignment.attribute.get_data_type_display }}
+                            </span>
+                        </div>
+
+                        <div class="attribute-meta">
+
+                            {% if assignment.is_required %}
+                                <span>الزامی</span>
+                            {% endif %}
+
+                            {% if assignment.is_filterable %}
+                                <span>قابل فیلتر</span>
+                            {% endif %}
+
+                            {% if assignment.attribute.unit %}
+                                <span>{{ assignment.attribute.unit }}</span>
+                            {% endif %}
+
+                        </div>
+
+                        {% if assignment.attribute.has_choices %}
+                            <p>
+                                گزینه‌ها:
+                                {{ assignment.attribute.choices|join:", " }}
+                            </p>
+                        {% endif %}
+
+                    </article>
+
+                {% endfor %}
+
+            </section>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,102 @@
+<form
+    method="post"
+    action="{% url 'cart:add' product.id %}"
+    class="add-to-cart-form"
+    data-add-to-cart-form
+>
+    {% csrf_token %}
+
+    {% with active_variants=product.variants.all %}
+        {% if active_variants %}
+
+            <label for="cart-variant-{{ product.id }}">
+                انتخاب تنوع محصول
+            </label>
+
+            <select
+                id="cart-variant-{{ product.id }}"
+                name="variant_id"
+                required
+                data-variant-selector
+            >
+                <option value="">انتخاب کنید</option>
+
+                {% for variant in active_variants %}
+                    <option
+                        value="{{ variant.id }}"
+                        data-available="{{ variant.available_quantity }}"
+                        {% if variant.available_quantity == 0 %}disabled{% endif %}
+                    >
+                        {{ variant.name|default:variant.sku }}
+                        {% if variant.available_quantity == 0 %}
+                            (ناموجود)
+                        {% else %}
+                            (موجودی: {{ variant.available_quantity }})
+                        {% endif %}
+                    </option>
+                {% endfor %}
+            </select>
+
+        {% endif %}
+    {% endwith %}
+
+    <label for="cart-quantity-{{ product.id }}">
+        تعداد
+    </label>
+
+    <div
+        class="quantity-control"
+        data-quantity-control
+        {% if product_available_quantity != None %}
+            data-product-available="{{ product_available_quantity }}"
+        {% else %}
+            data-product-available="unlimited"
+        {% endif %}
+    >
+        <button
+            type="button"
+            class="quantity-button"
+            data-quantity-decrease
+            aria-label="کاهش تعداد"
+        >
+            &minus;
+        </button>
+
+        <input
+            id="cart-quantity-{{ product.id }}"
+            type="number"
+            name="quantity"
+            value="1"
+            min="1"
+            max="99"
+            step="1"
+            inputmode="numeric"
+            required
+            aria-label="تعداد محصول"
+            data-quantity-input
+        >
+
+        <button
+            type="button"
+            class="quantity-button"
+            data-quantity-increase
+            aria-label="افزایش تعداد"
+        >
+            +
+        </button>
+    </div>
+
+    <p
+        class="quantity-stock-message"
+        data-stock-message
+        aria-live="polite"
+    ></p>
+
+    <button
+        type="submit"
+        class="button button-primary"
+        data-cart-submit
+    >
+        افزودن به سبد خرید
+    </button>
+</form>

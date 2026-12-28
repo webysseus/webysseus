@@ -1,0 +1,86 @@
+{% load storefront_tags %}
+
+<article class="product-card">
+
+    <div class="product-visual">
+
+        {% if product.has_discount %}
+            <span class="discount-label">
+                تخفیف ویژه
+            </span>
+        {% endif %}
+
+        {% include "wishlist/partials/toggle_button.html" with product=product %}
+
+        <a
+            href="{% url 'catalog:product_detail' slug=product.slug %}"
+            class="product-card-link"
+            aria-label="مشاهده {{ product.name }}"
+        >
+            {% with primary_image=product.images.all|first %}
+
+                {% if primary_image %}
+                    <img
+                        src="{{ primary_image.image.url }}"
+                        alt="{{ primary_image.alt_text|default:product.name }}"
+                        class="product-card-image"
+                        loading="lazy"
+                    >
+                {% else %}
+                    <div class="product-placeholder">
+                        <span>W</span>
+                    </div>
+                {% endif %}
+
+            {% endwith %}
+        </a>
+
+        <span class="product-type-label">
+            {% if product.product_type == "digital" %}
+                محصول دیجیتال
+            {% else %}
+                محصول فیزیکی
+            {% endif %}
+        </span>
+
+    </div>
+
+    <a
+        href="{% url 'catalog:product_detail' slug=product.slug %}"
+        class="product-information product-card-link"
+    >
+
+        <div class="product-category-label">
+            {% if product.primary_category %}
+                {{ product.primary_category.name }}
+            {% else %}
+                فروشگاه وبیسیوس
+            {% endif %}
+        </div>
+
+        <h3>{{ product.name }}</h3>
+
+        {% if product.short_description %}
+            <p class="product-description">
+                {{ product.short_description|truncatechars:85 }}
+            </p>
+        {% endif %}
+
+        <div class="product-price">
+
+            {% if product.has_discount %}
+                <del>
+                    {{ product.compare_at_price_rial|rial }} ریال
+                </del>
+            {% endif %}
+
+            <strong>
+                {{ product.price_rial|rial }}
+                <small>ریال</small>
+            </strong>
+
+        </div>
+
+    </a>
+
+</article>

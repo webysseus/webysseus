@@ -1,0 +1,378 @@
+
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}
+    {% if storefront.store_name %}
+        {{ storefront.store_name }} | فروشگاه آنلاین
+    {% else %}
+        وبیسیوس | فروشگاه آنلاین
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <div class="hero-copy">
+
+                <span class="eyebrow">
+                    {% if hero %}
+                        {{ hero.eyebrow }}
+                    {% else %}
+                        به دنیای وبیسیوس خوش آمدید
+                    {% endif %}
+                </span>
+
+                <h1>
+                    {% if hero %}
+                        {{ hero.title }}
+                        {% if hero.highlight_text %}
+                            <span>{{ hero.highlight_text }}</span>
+                        {% endif %}
+                    {% else %}
+                        انتخاب‌های بهتر،
+                        <span>تجربه خرید متفاوت.</span>
+                    {% endif %}
+                </h1>
+
+                <p>
+                    {% if hero %}
+                        {{ hero.description }}
+                    {% else %}
+                        محصولات مورد نیازتان را با تجربه‌ای ساده،
+                        سریع و مطمئن پیدا کنید.
+                    {% endif %}
+                </p>
+
+                <div class="hero-actions">
+                    {% if hero %}
+                        {% if hero.button_text %}
+                            <a href="{{ hero.button_url|default:'/catalog/' }}" class="primary-button">
+                                {{ hero.button_text }}
+                                <span aria-hidden="true">←</span>
+                            </a>
+                        {% endif %}
+
+                        {% if hero.secondary_button_text %}
+                            <a href="{{ hero.secondary_button_url|default:'#featured' }}" class="secondary-button">
+                                {{ hero.secondary_button_text }}
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="/catalog/" class="primary-button">
+                            مشاهده دسته‌بندی‌ها
+                            <span aria-hidden="true">←</span>
+                        </a>
+
+                        <a href="#featured" class="secondary-button">
+                            محصولات منتخب
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="hero-art {% if hero and hero.image %}hero-art-with-image{% endif %}" aria-hidden="true">
+                {% if hero and hero.image %}
+                    <img
+                        src="{{ hero.image.url }}"
+                        alt=""
+                        class="homepage-hero-image"
+                    >
+                {% else %}
+                    <div class="hero-orbit orbit-one"></div>
+                    <div class="hero-orbit orbit-two"></div>
+
+                    <div class="hero-center">
+                        <span>W</span>
+                    </div>
+
+                    <div class="floating-label label-one">
+                        انتخاب هوشمندانه
+                    </div>
+
+                    <div class="floating-label label-two">
+                        خرید آسان
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="hero-bottom">
+            <span>سادگی در انتخاب</span>
+            <span>کیفیت در تجربه</span>
+            <span>اعتماد در خرید</span>
+        </div>
+    </div>
+</section>
+
+
+{% if homepage_banners %}
+<section class="homepage-banners-section">
+    <div class="container homepage-banner-grid">
+        {% for banner in homepage_banners %}
+            <article class="homepage-banner">
+                {% if banner.link_url %}
+                    <a href="{{ banner.link_url }}" class="homepage-banner-link">
+                {% else %}
+                    <div class="homepage-banner-link">
+                {% endif %}
+
+                    <img
+                        src="{{ banner.image.url }}"
+                        alt="{{ banner.title }}"
+                        loading="lazy"
+                    >
+
+                    <div class="homepage-banner-overlay">
+                        <div>
+                            <h2>{{ banner.title }}</h2>
+
+                            {% if banner.subtitle %}
+                                <p>{{ banner.subtitle }}</p>
+                            {% endif %}
+
+                            {% if banner.button_text %}
+                                <span class="homepage-banner-button">
+                                    {{ banner.button_text }}
+                                    <span aria-hidden="true">←</span>
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                {% if banner.link_url %}
+                    </a>
+                {% else %}
+                    </div>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+
+{% if not is_search %}
+    {% if homepage_sections %}
+        {% for entry in homepage_sections %}
+            {% with section=entry.section items=entry.items %}
+                {% if items %}
+                    {% if section.section_type == "categories" %}
+                        <section class="categories-section section-spacing homepage-configured-section">
+                            <div class="container">
+                                <div class="section-heading">
+                                    <div>
+                                        <span class="eyebrow">کشف محصولات</span>
+                                        <h2>{{ section.title }}</h2>
+                                        {% if section.subtitle %}
+                                            <p>{{ section.subtitle }}</p>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if section.show_view_all and section.view_all_url %}
+                                        <a href="{{ section.view_all_url }}" class="text-link">
+                                            {{ section.view_all_text }}
+                                            <span aria-hidden="true">←</span>
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                                <div class="category-grid">
+                                    {% for category in items %}
+                                        <a href="{{ category.get_absolute_url }}" class="category-card">
+                                            <div class="category-image">
+                                                {% if category.image %}
+                                                    <img
+                                                        src="{{ category.image.url }}"
+                                                        alt="{{ category.name }}"
+                                                        loading="lazy"
+                                                    >
+                                                {% else %}
+                                                    <span class="category-placeholder">
+                                                        {{ category.name|slice:":1" }}
+                                                    </span>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="category-card-content">
+                                                <h3>{{ category.name }}</h3>
+                                                <span aria-hidden="true">←</span>
+                                            </div>
+                                        </a>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </section>
+                    {% else %}
+                        <section class="featured-section section-spacing homepage-configured-section">
+                            <div class="container">
+                                <div class="section-heading">
+                                    <div>
+                                        <span class="eyebrow">انتخاب وبیسیوس</span>
+                                        <h2>{{ section.title }}</h2>
+                                        {% if section.subtitle %}
+                                            <p>{{ section.subtitle }}</p>
+                                        {% endif %}
+                                    </div>
+
+                                    {% if section.show_view_all and section.view_all_url %}
+                                        <a href="{{ section.view_all_url }}" class="text-link">
+                                            {{ section.view_all_text }}
+                                            <span aria-hidden="true">←</span>
+                                        </a>
+                                    {% endif %}
+                                </div>
+
+                                <div class="product-grid">
+                                    {% for product in items %}
+                                        {% include "catalog/partials/product_card.html" with product=product %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </section>
+                    {% endif %}
+                {% endif %}
+            {% endwith %}
+        {% endfor %}
+    {% else %}
+        <section class="featured-section section-spacing" id="featured">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">انتخاب وبیسیوس</span>
+                        <h2>محصولات منتخب</h2>
+                        <p>محصولاتی که ارزش دیدن دارند.</p>
+                    </div>
+
+                    <a href="{% url 'catalog:product_list' %}" class="text-link">
+                        مشاهده فروشگاه
+                        <span aria-hidden="true">←</span>
+                    </a>
+                </div>
+
+                <div class="product-grid">
+                    {% for product in products %}
+                        {% include "catalog/partials/product_card.html" with product=product %}
+                    {% empty %}
+                        <div class="empty-state">
+                            <h3>هنوز محصولی برای نمایش وجود ندارد</h3>
+                            <p>محصولات منتشرشده در این بخش نمایش داده خواهند شد.</p>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
+{% endif %}
+
+
+{% if categories and not is_search and not homepage_sections %}
+<section class="categories-section section-spacing">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">کشف محصولات</span>
+                <h2>دسته‌بندی‌های فروشگاه</h2>
+                <p>از دسته‌بندی مورد علاقه‌تان شروع کنید.</p>
+            </div>
+
+            <a href="{% url 'catalog:category_list' %}" class="text-link">
+                همه دسته‌بندی‌ها
+                <span aria-hidden="true">←</span>
+            </a>
+        </div>
+
+        <div class="category-grid">
+            {% for category in categories %}
+                <a href="{{ category.get_absolute_url }}" class="category-card">
+                    <div class="category-image">
+                        {% if category.image %}
+                            <img
+                                src="{{ category.image.url }}"
+                                alt="{{ category.name }}"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <span class="category-placeholder">
+                                {{ category.name|slice:":1" }}
+                            </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="category-card-content">
+                        <h3>{{ category.name }}</h3>
+                        <span aria-hidden="true">←</span>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+{% if is_search %}
+<section class="featured-section section-spacing" id="featured">
+    <div class="container">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">جستجوی فروشگاه</span>
+                <h2>{{ section_title }}</h2>
+                <p>
+                    نتایج جستجو برای:
+                    <strong>{{ search_query }}</strong>
+                </p>
+            </div>
+
+            <a href="{% url 'catalog:product_list' %}" class="text-link">
+                مشاهده فروشگاه
+                <span aria-hidden="true">←</span>
+            </a>
+        </div>
+
+        <div class="product-grid">
+            {% for product in products %}
+                {% include "catalog/partials/product_card.html" with product=product %}
+            {% empty %}
+                <div class="empty-state">
+                    <h3>محصولی پیدا نشد</h3>
+                    <p>عبارت دیگری را امتحان کنید.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+
+<section class="trust-section">
+    <div class="container trust-grid">
+        <div class="trust-item">
+            <span class="trust-icon">01</span>
+            <div>
+                <h3>تجربه ساده</h3>
+                <p>فرآیند خرید بدون پیچیدگی</p>
+            </div>
+        </div>
+
+        <div class="trust-item">
+            <span class="trust-icon">02</span>
+            <div>
+                <h3>انتخاب متنوع</h3>
+                <p>دسترسی به دسته‌بندی‌های مختلف</p>
+            </div>
+        </div>
+
+        <div class="trust-item">
+            <span class="trust-icon">03</span>
+            <div>
+                <h3>تجربه یکپارچه</h3>
+                <p>محیطی هماهنگ در تمام دستگاه‌ها</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

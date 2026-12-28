@@ -1,0 +1,172 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}جزئیات سفارش {{ order.order_number }} | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="customer-page">
+    <div class="customer-page-header">
+        <p class="eyebrow">ORDER DETAILS</p>
+        <h1>سفارش {{ order.order_number }}</h1>
+        <p>{{ order.get_status_display }}</p>
+    </div>
+
+    <div class="customer-card order-detail-card">
+        <h2>اقلام سفارش</h2>
+
+        {% for item in order.items.all %}
+            <div class="order-item-row">
+                <div>
+                    <strong>{{ item.product_name }}</strong>
+                    {% if item.variant_name %}
+                        <p>{{ item.variant_name }}</p>
+                    {% endif %}
+                    <p>تعداد: {{ item.quantity }}</p>
+                </div>
+
+                <strong>{{ item.line_total_rial|rial }} ریال</strong>
+            </div>
+        {% endfor %}
+
+        <div class="order-total-row">
+            <span>جمع کالاها</span>
+            <strong>{{ order.subtotal_rial|rial }} ریال</strong>
+        </div>
+
+        <div class="order-total-row">
+            <span>هزینه ارسال</span>
+            <strong>{{ order.shipping_cost_rial|rial }} ریال</strong>
+        </div>
+
+        <div class="order-total-row order-grand-total">
+            <span>مبلغ نهایی</span>
+            <strong>{{ order.total_rial|rial }} ریال</strong>
+        </div>
+    </div>
+
+    <!-- SHIPPING INFORMATION: inserted here -->
+    <div class="customer-card order-address-card">
+        <h2>اطلاعات ارسال</h2>
+
+        <p>
+            روش ارسال:
+            <strong>{{ order.shipping_method_name|default:"ثبت نشده" }}</strong>
+        </p>
+
+        {% if order.shipping_estimated_min_days and order.shipping_estimated_max_days %}
+            <p>
+                زمان تقریبی تحویل:
+                <strong>
+                    {{ order.shipping_estimated_min_days }}
+                    تا
+                    {{ order.shipping_estimated_max_days }}
+                    روز کاری
+                </strong>
+            </p>
+        {% endif %}
+    </div>
+
+    {% if order.shipment %}
+    <div class="customer-card shipment-tracking-card">
+        <h2>رهگیری مرسوله</h2>
+
+        <div class="shipment-current-status">
+            <span>وضعیت فعلی</span>
+            <strong>{{ order.shipment.get_status_display }}</strong>
+        </div>
+
+        {% if order.shipment.carrier_name %}
+            <p>
+                شرکت حمل:
+                <strong>{{ order.shipment.carrier_name }}</strong>
+            </p>
+        {% endif %}
+
+        {% if order.shipment.tracking_code %}
+            <p>
+                کد رهگیری:
+                <strong dir="ltr">{{ order.shipment.tracking_code }}</strong>
+            </p>
+        {% endif %}
+
+        {% if order.shipment.events.exists %}
+            <h3>تاریخچه ارسال</h3>
+
+            <ol class="shipment-timeline">
+                {% for event in order.shipment.events.all %}
+                    <li class="shipment-timeline__item">
+                        <div class="shipment-timeline__content">
+                            <strong>{{ event.get_status_display }}</strong>
+                            <p>{{ event.description }}</p>
+
+                            {% if event.location %}
+                                <p>موقعیت: {{ event.location }}</p>
+                            {% endif %}
+
+                            <time datetime="{{ event.created_at|date:'c' }}">
+                                {{ event.created_at|date:"Y/m/d - H:i" }}
+                            </time>
+                        </div>
+                    </li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    </div>
+{% endif %}
+
+    <div class="customer-card order-address-card">
+        <h2>نشانی تحویل</h2>
+        <p>{{ order.recipient_name }} — {{ order.recipient_phone }}</p>
+        <p>{{ order.province }}، {{ order.city }}</p>
+        <p>{{ order.address_line }}</p>
+
+        {% if order.alley %}
+            <p>کوچه: {{ order.alley }}</p>
+        {% endif %}
+
+        {% if order.building_number %}
+            <p>پلاک: {{ order.building_number }}</p>
+        {% endif %}
+
+        {% if order.unit %}
+            <p>واحد: {{ order.unit }}</p>
+        {% endif %}
+
+        <p>کد پستی: {{ order.postal_code }}</p>
+
+        {% if order.delivery_notes %}
+            <p>{{ order.delivery_notes }}</p>
+        {% endif %}
+    </div>
+
+    {% if order.status == "pending_payment" and order.shipping_cost_is_confirmed %}
+        <form
+            method="post"
+            action="{% url 'payments:start' order.order_number %}"
+        >
+            {% csrf_token %}
+            <button type="submit" class="button button-primary">
+                پرداخت سفارش
+            </button>
+        </form>
+    {% elif order.status == "pending_payment" %}
+        <p class="checkout-shipping-notice">
+            پس از تأیید هزینه ارسال توسط فروشگاه، امکان پرداخت فعال می‌شود.
+        </p>
+    {% endif %}
+
+    {% if order.status == "paid" or order.status == "processing" or order.status == "shipped" or order.status == "delivered" %}
+    <a
+        href="{% url 'returns:create' order.order_number %}"
+        class="button button-secondary"
+    >
+        درخواست مرجوعی یا بازپرداخت
+    </a>
+{% endif %}
+
+
+    <a href="{% url 'orders:list' %}" class="button button-secondary">
+        بازگشت به سفارش‌ها
+    </a>
+</section>
+{% endblock %}

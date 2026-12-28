@@ -1,0 +1,57 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}{{ page_title }} | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="account-dashboard container review-form-page">
+
+    <header class="account-welcome">
+        <div>
+            <span class="eyebrow">PRODUCT REVIEW</span>
+            <h1>{{ page_title }}</h1>
+            <p>{{ product.name }}</p>
+        </div>
+    </header>
+
+    <div class="account-information-card">
+
+        <form method="post" class="review-form">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="review-form-field">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div class="review-form-errors">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <p class="review-form-help">
+                دیدگاه شما پس از بررسی مدیر فروشگاه منتشر خواهد شد.
+            </p>
+
+            <div class="review-form-actions">
+                <button type="submit" class="button button-primary">
+                    ثبت دیدگاه
+                </button>
+
+                <a
+                    href="{% url 'catalog:product_detail' slug=product.slug %}"
+                    class="button button-secondary"
+                >
+                    بازگشت به محصول
+                </a>
+            </div>
+        </form>
+
+    </div>
+</section>
+{% endblock %}

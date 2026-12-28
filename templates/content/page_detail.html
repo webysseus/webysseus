@@ -1,0 +1,88 @@
+{% extends "storefront/base.html" %}
+
+{% block title %}{{ page.seo_title }} | وبیسیوس{% endblock %}
+
+{% block meta_description %}{{ page.seo_description }}{% endblock %}
+
+{% block extra_head %}
+    {% if page.canonical_url %}
+        <link rel="canonical" href="{{ page.canonical_url }}">
+    {% endif %}
+
+    {% if page.no_index %}
+        <meta name="robots" content="noindex, nofollow">
+    {% endif %}
+
+    <meta property="og:title" content="{{ page.seo_title }}">
+    <meta property="og:description" content="{{ page.seo_description }}">
+    <meta property="og:type" content="website">
+
+    {% if page.og_image %}
+        <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ page.og_image.url }}">
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<section class="container cms-page">
+
+    <header class="cms-page-header">
+        <span class="eyebrow">WEBYSSEUS</span>
+        <h1>{{ page.title }}</h1>
+
+        {% if page.excerpt %}
+            <p>{{ page.excerpt }}</p>
+        {% endif %}
+    </header>
+
+    {% if page.sections %}
+        {% for section in page.sections %}
+
+            <section class="cms-section">
+
+                {% if section.type == "hero" %}
+                    <div class="cms-hero">
+                        <h2>{{ section.title|default:"" }}</h2>
+                        <p>{{ section.text|default:"" }}</p>
+                    </div>
+
+                {% elif section.type == "text" %}
+                    <div class="cms-text">
+                        {% if section.title %}
+                            <h2>{{ section.title }}</h2>
+                        {% endif %}
+                        <p>{{ section.text|default:"" }}</p>
+                    </div>
+
+                {% elif section.type == "image" %}
+                    {% if section.url %}
+                        <figure class="cms-image">
+                            <img src="{{ section.url }}" alt="{{ section.alt|default:'' }}">
+                            {% if section.caption %}
+                                <figcaption>{{ section.caption }}</figcaption>
+                            {% endif %}
+                        </figure>
+                    {% endif %}
+
+                {% elif section.type == "cta" %}
+                    <div class="cms-cta">
+                        <h2>{{ section.title|default:"" }}</h2>
+                        <p>{{ section.text|default:"" }}</p>
+                        {% if section.url %}
+                            <a class="button button-primary" href="{{ section.url }}">
+                                {{ section.button|default:"مشاهده" }}
+                            </a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+            </section>
+
+        {% endfor %}
+    {% else %}
+        <div class="cms-content">
+            {{ page.content|linebreaks }}
+        </div>
+    {% endif %}
+
+</section>
+{% endblock %}

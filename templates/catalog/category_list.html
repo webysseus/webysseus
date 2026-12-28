@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}
+    دسته‌بندی محصولات | وبیسیوس
+{% endblock %}
+
+{% block meta_description %}
+    دسته‌بندی‌های مختلف فروشگاه وبیسیوس را مشاهده کنید.
+{% endblock %}
+
+{% block content %}
+
+<section class="catalog-section">
+
+    <div class="catalog-container">
+
+        <nav class="catalog-breadcrumb">
+            <a href="/">صفحه اصلی</a>
+            <span>/</span>
+            <span>دسته‌بندی محصولات</span>
+        </nav>
+
+        <header class="catalog-heading">
+            <span class="eyebrow">کشف محصولات</span>
+            <h1>دسته‌بندی محصولات</h1>
+            <p>دسته‌بندی موردنظر خود را انتخاب کنید.</p>
+
+            <div class="catalog-heading-actions">
+                <a
+                    href="{% url 'catalog:product_list' %}"
+                    class="button button-primary"
+                >
+                    مشاهده تمام محصولات
+                </a>
+            </div>
+        </header>
+
+        <div class="category-grid">
+
+            {% for category in categories %}
+
+                <article class="category-card">
+
+                    <a href="{{ category.get_absolute_url }}">
+
+                        {% if category.image %}
+                            <img
+                                src="{{ category.image.url }}"
+                                alt="{{ category.name }}"
+                                class="category-image"
+                                loading="lazy"
+                            >
+                        {% else %}
+                            <div class="category-image category-image-placeholder">
+                                {{ category.name|slice:":1" }}
+                            </div>
+                        {% endif %}
+
+                    </a>
+
+                    <div class="category-card-content">
+
+                        <h2>
+                            <a href="{{ category.get_absolute_url }}">
+                                {{ category.name }}
+                            </a>
+                        </h2>
+
+                        {% if category.description %}
+                            <p>
+                                {{ category.description|truncatechars:120 }}
+                            </p>
+                        {% endif %}
+
+                        {% for child in category.children.all %}
+                            {% if child.is_active %}
+                                <a
+                                    class="category-child-link"
+                                    href="{{ child.get_absolute_url }}"
+                                >
+                                    {{ child.name }}
+                                </a>
+                            {% endif %}
+                        {% endfor %}
+
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <h3>هنوز دسته‌بندی فعالی ثبت نشده است</h3>
+                    <p>دسته‌بندی‌ها بعد از ثبت در این قسمت نمایش داده می‌شوند.</p>
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% load socialaccount %}
+
+
+{% block title %}ورود با رمز عبور | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="auth-card">
+        <div class="auth-heading">
+            <h1>ورود به حساب کاربری</h1>
+            <p>با ایمیل یا شماره موبایل و رمز عبور وارد شوید.</p>
+        </div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="message message-error">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {{ field }}
+
+                    {% for error in field.errors %}
+                        <p class="field-error">{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="button button-primary button-full">
+                ورود
+            </button>
+        </form>
+
+        {% if GOOGLE_OAUTH_ENABLED %}
+            <div class="social-auth-divider">
+                <span>یا</span>
+            </div>
+
+            <form method="post" action="{% provider_login_url 'google' %}">
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="button button-google button-full"
+                >
+                    <span class="google-mark" aria-hidden="true">G</span>
+                        ادامه با Google
+                </button>
+            </form>
+        {% endif %}
+
+        {% include "accounts/partials/auth_methods.html" with current_auth_method="email" %}
+
+<div class="auth-links">
+    <a href="{% url 'accounts:password_reset' %}">
+        رمز عبور خود را فراموش کرده‌اید؟
+    </a>
+</div>
+    </div>
+</section>
+{% endblock %}

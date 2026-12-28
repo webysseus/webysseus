@@ -1,0 +1,72 @@
+# ==========================================
+# PYTHON
+# ==========================================
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.Python
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python packaging
+build/
+dist/
+*.egg-info/
+
+# ==========================================
+# ENVIRONMENT VARIABLES AND SECRETS
+# ==========================================
+.env
+.env.*
+!.env.example
+
+# ==========================================
+# DJANGO
+# ==========================================
+staticfiles/
+media/
+local_settings.py
+*.log
+
+# ==========================================
+# TESTING AND TYPE CHECKING
+# ==========================================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# ==========================================
+# IDE AND EDITOR
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ==========================================
+# OPERATING SYSTEM
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ==========================================
+# DATABASE BACKUPS
+# ==========================================
+*.sql
+*.sql.gz
+*.dump
+
+# SQLite database and temporary files
+var/*.sqlite3
+var/*.sqlite3-*
+db.sqlite3
+var/db.sqlite3

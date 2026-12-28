@@ -1,0 +1,17 @@
+# ==========================================
+# WEBYSSEUS - DEVELOPMENT DEPENDENCIES
+# ==========================================
+
+-r base.txt
+
+# Code formatting and linting
+ruff==0.14.10
+
+# Automated testing
+pytest==9.0.2
+pytest-django==4.11.1
+pytest-cov==7.0.0
+
+# Static type checking
+mypy==1.19.1
+django-stubs==5.2.8

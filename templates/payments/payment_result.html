@@ -1,0 +1,47 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}نتیجه پرداخت | وبیسیوس{% endblock %}
+
+{% block content %}
+<section class="customer-page">
+    <div class="customer-card payment-result-card">
+
+        {% if payment.status == "succeeded" %}
+            <h1>پرداخت با موفقیت انجام شد</h1>
+            <p>شماره سفارش: {{ payment.order.order_number }}</p>
+            <p>کد پیگیری: {{ payment.reference_id }}</p>
+            <p>مبلغ: {{ payment.amount_rial|rial }} ریال</p>
+
+        {% elif payment.status == "review" %}
+            <h1>پرداخت نیازمند بررسی است</h1>
+            <p>
+                درگاه پرداخت تراکنش را تأیید کرده است،
+                اما وضعیت سفارش نیازمند بررسی پشتیبانی است.
+            </p>
+            <p>شماره سفارش: {{ payment.order.order_number }}</p>
+
+        {% elif payment.status == "cancelled" %}
+            <h1>پرداخت لغو شد</h1>
+            <p>می‌توانید دوباره برای پرداخت سفارش اقدام کنید.</p>
+
+        {% elif payment.status == "failed" %}
+            <h1>پرداخت ناموفق بود</h1>
+            <p>{{ payment.failure_message }}</p>
+
+        {% else %}
+            <h1>پرداخت در انتظار بررسی</h1>
+            <p>وضعیت پرداخت هنوز نهایی نشده است.</p>
+        {% endif %}
+
+        <p>شماره سفارش: {{ payment.order.order_number }}</p>
+
+        <a
+            href="{% url 'orders:detail' payment.order.order_number %}"
+            class="button button-primary"
+        >
+            مشاهده سفارش
+        </a>
+    </div>
+</section>
+{% endblock %}

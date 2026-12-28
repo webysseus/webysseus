@@ -1,0 +1,256 @@
+{% extends "storefront/base.html" %}
+{% load storefront_tags %}
+
+{% block title %}گزارش‌های فروش | وبیسیوس{% endblock %}
+
+{% block content %}
+
+<section class="customer-page analytics-page">
+
+    <div class="customer-page__header analytics-header">
+        <div>
+            <span class="analytics-eyebrow">مدیریت فروشگاه</span>
+            <h1>گزارش‌ها و تحلیل فروش</h1>
+            <p>عملکرد فروشگاه را در بازه زمانی انتخاب‌شده بررسی کنید.</p>
+        </div>
+
+        <div class="analytics-export-actions">
+            <a href="{% url 'analytics:sales_csv' %}?start={{ start_date|date:'Y-m-d' }}&end={{ end_date|date:'Y-m-d' }}">
+                خروجی فروش CSV
+            </a>
+
+            <a href="{% url 'analytics:refunds_csv' %}?start={{ start_date|date:'Y-m-d' }}&end={{ end_date|date:'Y-m-d' }}">
+                خروجی بازپرداخت CSV
+            </a>
+        </div>
+    </div>
+
+    <form method="get" class="analytics-date-filter">
+
+        <div class="form-field">
+            <label for="analytics-start">از تاریخ</label>
+            <input
+                id="analytics-start"
+                type="date"
+                name="start"
+                value="{{ start_date|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <div class="form-field">
+            <label for="analytics-end">تا تاریخ</label>
+            <input
+                id="analytics-end"
+                type="date"
+                name="end"
+                value="{{ end_date|date:'Y-m-d' }}"
+            >
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            اعمال بازه
+        </button>
+
+        <a href="{% url 'analytics:dashboard' %}" class="analytics-reset">
+            ۳۰ روز اخیر
+        </a>
+
+    </form>
+
+    <div class="analytics-kpi-grid">
+
+        <article class="analytics-kpi">
+            <span>درآمد خالص پس از بازپرداخت</span>
+            <strong>{{ sales.net_revenue|rial }} ریال</strong>
+            <small>فروش موفق منهای بازپرداخت‌های تکمیل‌شده</small>
+        </article>
+
+        <article class="analytics-kpi">
+            <span>فروش ثبت‌شده</span>
+            <strong>{{ sales.collected_total|rial }} ریال</strong>
+            <small>مجموع مبلغ سفارش‌های پرداخت‌شده</small>
+        </article>
+
+        <article class="analytics-kpi">
+            <span>تعداد سفارش موفق</span>
+            <strong>{{ sales.order_count }}</strong>
+            <small>سفارش‌های دارای پرداخت موفق</small>
+        </article>
+
+        <article class="analytics-kpi">
+            <span>میانگین مبلغ سفارش</span>
+            <strong>{{ sales.average_order_value|rial }} ریال</strong>
+            <small>میانگین مبلغ سفارش‌های موفق</small>
+        </article>
+
+        <article class="analytics-kpi">
+            <span>مجموع تخفیف‌ها</span>
+            <strong>{{ sales.discount_total|rial }} ریال</strong>
+            <small>تخفیف‌های ثبت‌شده روی سفارش‌ها</small>
+        </article>
+
+        <article class="analytics-kpi">
+            <span>بازپرداخت تکمیل‌شده</span>
+            <strong>{{ sales.refund_total|rial }} ریال</strong>
+            <small>{{ sales.refund_count }} بازپرداخت</small>
+        </article>
+
+    </div>
+
+    <div class="analytics-panel">
+
+        <div class="analytics-panel-heading">
+            <div>
+                <h2>روند فروش روزانه</h2>
+                <p>مبلغ سفارش‌های موفق در هر روز</p>
+            </div>
+        </div>
+
+        <div class="analytics-chart">
+
+            {% for item in daily_sales %}
+
+                <div class="analytics-chart-column">
+
+                    <div class="analytics-chart-value">
+                        {% if item.revenue %}
+                            {{ item.revenue|rial }}
+                        {% else %}
+                            ۰
+                        {% endif %}
+                    </div>
+
+                    <div class="analytics-chart-track">
+                        <div
+                            class="analytics-chart-bar"
+                            style="height: {{ item.bar_height }}%;"
+                            title="{{ item.revenue|rial }} ریال"
+                        ></div>
+                    </div>
+
+                    <span class="analytics-chart-label">
+                        {{ item.date|date:"m/d" }}
+                    </span>
+
+                </div>
+
+            {% empty %}
+
+                <p>اطلاعاتی برای این بازه وجود ندارد.</p>
+
+            {% endfor %}
+
+        </div>
+
+    </div>
+
+    <div class="analytics-two-column">
+
+        <section class="analytics-panel">
+
+            <div class="analytics-panel-heading">
+                <div>
+                    <h2>محصولات پرفروش</h2>
+                    <p>رتبه‌بندی بر اساس تعداد فروخته‌شده</p>
+                </div>
+            </div>
+
+            {% if top_products %}
+
+                <div class="analytics-table-wrapper">
+                    <table class="analytics-table">
+
+                        <thead>
+                            <tr>
+                                <th>محصول</th>
+                                <th>تعداد</th>
+                                <th>فروش</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for product in top_products %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ product.product_name }}</strong>
+                                        <small>{{ product.product_sku }}</small>
+                                    </td>
+                                    <td>{{ product.quantity_sold }}</td>
+                                    <td>{{ product.revenue|rial }} ریال</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+            {% else %}
+
+                <p class="analytics-empty">هنوز فروش موفقی ثبت نشده است.</p>
+
+            {% endif %}
+
+        </section>
+
+        <section class="analytics-panel">
+
+            <div class="analytics-panel-heading">
+                <div>
+                    <h2>وضعیت سفارش‌ها</h2>
+                    <p>تمام سفارش‌های ایجادشده در بازه انتخابی</p>
+                </div>
+            </div>
+
+            {% if order_statuses %}
+
+                <div class="analytics-status-list">
+
+                    {% for item in order_statuses %}
+
+                        <div class="analytics-status-row">
+                            <span>{{ item.status }}</span>
+                            <strong>{{ item.count }}</strong>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <p class="analytics-empty">سفارشی در این بازه ثبت نشده است.</p>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    <section class="analytics-panel analytics-customer-panel">
+
+        <div class="analytics-panel-heading">
+            <div>
+                <h2>مشتریان</h2>
+                <p>بر اساس سفارش‌های موفق در بازه انتخابی</p>
+            </div>
+        </div>
+
+        <div class="analytics-customer-stats">
+
+            <div>
+                <span>مشتریان خریدار</span>
+                <strong>{{ customers.customer_count }}</strong>
+            </div>
+
+            <div>
+                <span>مشتریان با خرید تکراری</span>
+                <strong>{{ customers.repeat_customer_count }}</strong>
+            </div>
+
+        </div>
+
+    </section>
+
+</section>
+
+{% endblock %}

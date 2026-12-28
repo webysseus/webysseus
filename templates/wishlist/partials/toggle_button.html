@@ -1,0 +1,28 @@
+<form
+    method="post"
+    action="{% url 'wishlist:toggle' product.id %}"
+    class="wishlist-toggle-form"
+>
+    {% csrf_token %}
+
+    <input
+        type="hidden"
+        name="next"
+        value="{{ request.get_full_path }}"
+    >
+
+    <button
+        type="submit"
+        class="wishlist-toggle-button {% if product.id in wishlist_product_ids %}is-saved{% endif %}"
+        aria-label="{% if product.id in wishlist_product_ids %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}"
+        title="{% if product.id in wishlist_product_ids %}حذف از علاقه‌مندی‌ها{% else %}افزودن به علاقه‌مندی‌ها{% endif %}"
+    >
+        {% if product.id in wishlist_product_ids %}
+            <span aria-hidden="true">♥</span>
+            <span class="wishlist-button-label">ذخیره شده</span>
+        {% else %}
+            <span aria-hidden="true">♡</span>
+            <span class="wishlist-button-label">افزودن به علاقه‌مندی‌ها</span>
+        {% endif %}
+    </button>
+</form>
